@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module 2 · Speaker diarization</title><style>
+:root{--bg:#fbfaf7;--ink:#1f2328;--muted:#5b6470;--line:#e3e0d8;--acc:#1f5f8b;--acc2:#b4532a;--card:#ffffff;--warn:#fff6e5;--ok:#eef7ee;--def:#f1f4f9;--code:#f4f2ed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,"Times New Roman",serif}
+header{background:var(--ink);color:#fff;padding:28px 20px}
+header .wrap{max-width:900px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:28px;font-weight:600}
+header p{margin:0;color:#c8ccd2;font-family:system-ui,sans-serif;font-size:14px}
+main{max-width:900px;margin:0 auto;padding:24px 20px 80px}
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:0 0 28px;font-family:system-ui,sans-serif;font-size:14px}
+nav.toc ol{margin:6px 0 0;padding-left:20px;columns:2}
+nav.toc a{color:var(--acc);text-decoration:none}
+h2{font-size:22px;margin:40px 0 10px;padding-top:12px;border-top:2px solid var(--line);font-weight:600}
+h3{font-size:17px;margin:22px 0 6px;font-weight:600;color:var(--acc)}
+p{margin:8px 0}
+.lead{font-size:17px;color:var(--muted)}
+dl.terms{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;background:var(--def);border-radius:10px;padding:14px 18px;font-size:15px}
+dl.terms dt{font-weight:700;font-family:system-ui,sans-serif;font-size:14px}
+dl.terms dd{margin:0}
+.box{border-left:4px solid var(--acc);background:var(--card);padding:10px 14px;margin:14px 0;border-radius:0 8px 8px 0}
+.box.analogy{border-color:#7a4ea3;background:#f7f3fb}
+.box.trick{border-color:#2e8b57;background:var(--ok)}
+.box.trap{border-color:var(--acc2);background:var(--warn)}
+.box.nb{border-color:#999;background:#f3f3f3;font-family:system-ui,sans-serif;font-size:14px}
+.box b.tag{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;font-family:system-ui,sans-serif}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#efede7}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+code{background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;line-height:1.45}
+pre code{background:none;padding:0}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0}
+.q .src{font-family:system-ui,sans-serif;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--acc);font-family:system-ui,sans-serif;font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.pair>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.pair h4{margin:0 0 6px;font-size:15px;font-family:system-ui,sans-serif}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;text-align:center}
+.diagram svg{max-width:100%;height:auto}
+.flow{font-family:system-ui,sans-serif;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.flow span{background:var(--def);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{color:var(--muted);font-style:normal}
+footer{max-width:900px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-family:system-ui,sans-serif;font-size:13px}
+@media(max-width:640px){nav.toc ol{columns:1}.pair{grid-template-columns:1fr}dl.terms{grid-template-columns:1fr}}
+</style></head>
+<body><header><div class="wrap"><h1>Module 2 · Speaker diarization</h1><p>DLP Quiz 2 prep · Week 6 · pairs with M2_speaker_diarization.ipynb</p></div></header>
+<main><nav class="toc"><b>Contents</b><ol><li><a href="#terms">Terms, defined first</a></li><li><a href="#task">The task and the pipeline</a></li><li><a href="#seg">Step 1–2: VAD and segmentation</a></li><li><a href="#emb">Step 3: speaker embeddings</a></li><li><a href="#clu">Step 4: clustering</a></li><li><a href="#merge">Step 5: label, merge, score</a></li><li><a href="#fail">Failure modes (the quiz's favourite)</a></li><li><a href="#lecture">The lecture notebook, line by line</a></li><li><a href="#pairs">Confusable pairs</a></li><li><a href="#num">Numericals (worked)</a></li><li><a href="#edge">Edge cases</a></li><li><a href="#quiz">Past-paper questions</a></li></ol></nav>
+
+<p class="lead">Diarization answers "who spoke when?" without knowing who the speakers are or how many there are. It is an <em>unsupervised</em> problem solved with a <em>supervised</em> ingredient: a speaker-embedding network that was trained to tell voices apart. The rest is distances and clustering, which is why old-fashioned machine learning (cosine similarity, agglomerative clustering, dendrograms) shows up in the quiz.</p>
+
+<h2 id="terms">1. Terms, defined first</h2>
+<dl class="terms">
+<dt>diarization</dt><dd>Splitting an audio recording into segments and labelling each with an anonymous speaker id (SPEAKER 1, SPEAKER 2…).</dd>
+<dt>speaker identification</dt><dd>Different task: given a known set of enrolled voices, decide <em>which named person</em> is speaking.</dd>
+<dt>speaker verification</dt><dd>Is this the person they claim to be? One-to-one comparison of embeddings.</dd>
+<dt>VAD</dt><dd>Voice Activity Detection: for each short frame, speech or not-speech. Removes silence/music before clustering.</dd>
+<dt>segment</dt><dd>A time range (start, end) of the recording assumed to contain one speaker.</dd>
+<dt>speaker embedding</dt><dd>Fixed-length vector encoding voice identity, produced from a segment of any length.</dd>
+<dt>x-vector</dt><dd>A speaker embedding from a TDNN trained for speaker classification (2018). SpeechBrain's <code>spkrec-xvect-voxceleb</code>: 512-d.</dd>
+<dt>ECAPA-TDNN</dt><dd>An improved x-vector architecture (channel attention, multi-scale). <code>spkrec-ecapa-voxceleb</code>: 192-d.</dd>
+<dt>TDNN</dt><dd>Time-Delay Neural Network: 1-D convolutions over time, the backbone of x-vector systems.</dd>
+<dt>VoxCeleb</dt><dd>Large celebrity-interview dataset used to train speaker embedding models.</dd>
+<dt>cosine similarity</dt><dd>cos θ between two vectors: 1 = same direction. Cosine <em>distance</em> = 1 − similarity.</dd>
+<dt>clustering</dt><dd>Grouping vectors by similarity without labels.</dd>
+<dt>agglomerative (hierarchical) clustering</dt><dd>Start with one cluster per item, repeatedly merge the closest pair of clusters.</dd>
+<dt>linkage</dt><dd>The rule for "distance between two clusters": single, complete, average, ward.</dd>
+<dt>dendrogram</dt><dd>The merge tree drawn with merge distance on the vertical axis. Cut it horizontally to get clusters.</dd>
+<dt>spectral clustering</dt><dd>Clustering via eigenvectors of the similarity graph; common in modern diarization. Mentioned as an alternative.</dd>
+<dt>DER</dt><dd>Diarization Error Rate = (missed speech + false alarm + speaker confusion) / total speech time.</dd>
+<dt>alignment / merging</dt><dd>Mapping speaker labels onto transcript segments and joining consecutive same-speaker segments.</dd>
+</dl>
+
+<h2 id="task">2. The task and the pipeline</h2>
+<div class="diagram"><div class="flow">
+<span>audio</span><i>→</i><span>① VAD: drop non-speech</span><i>→</i><span>② segment (Whisper timestamps or fixed windows)</span><i>→</i><span>③ embed each segment (ECAPA → 192-d)</span><i>→</i><span>④ cluster embeddings (AHC, K speakers)</span><i>→</i><span>⑤ label segments, merge, align with text</span>
+</div></div>
+<div class="box analogy"><b class="tag">Analogy</b>You are handed a box of unlabeled voice-mail snippets from a meeting and asked to sort them into piles, one pile per person, without knowing the people. You can't read names, but you have a good ear: you hold two snippets up and judge "same voice / different voice". Sorting by repeatedly merging the most similar piles is agglomerative clustering. Your ear is the embedding model. Throwing out snippets that are just hold music is VAD.</div>
+<p>Essential components (asked in 2025T1 Q191, 2025T3 Q207, 2026T1 Q8, 2026T2 Q3): <b>VAD/segmentation, embedding extraction, a distance measure, clustering, and alignment/merging</b>. <b>Not</b> essential: speech-to-text (nice to have for a transcript; the lecture uses it only to get segment boundaries), language identification, TTS, POS tagging, NER.</p>
+
+<h2 id="seg">3. Steps 1–2: VAD and segmentation</h2>
+<p><b>VAD</b> classifies ~30 ms frames as speech/non-speech. Simplest: energy threshold (the notebook does this). Real: small neural nets (silero-vad, pyannote). Why it matters: a "silence" segment has a meaningless embedding that lands anywhere in the cluster space and pollutes the merge order.</p>
+<p><b>Segmentation</b> turns the speech regions into chunks to embed. The lecture reuses <b>Whisper's segment timestamps</b> (it breaks at pauses and you get the text for free). Alternatives: fixed windows (1–2 s, 50 % overlap) or a learned change-point detector. Trade-off: longer segments give more reliable embeddings but may straddle a speaker change; shorter segments give clean boundaries but noisy embeddings.</p>
+<div class="box trap"><b class="tag">Trap</b>Whisper does <b>not</b> perform diarization and does not assign speaker labels (2025T1 Q189–190, 2026T1 Q9). It provides transcription and word/segment timestamps that the pipeline later aligns with cluster labels. If labels change mid-sentence, the cause is in segmentation/embeddings/clustering, not in Whisper's words.</div>
+
+<h2 id="emb">4. Step 3: speaker embeddings</h2>
+<p>The embedding network was trained as a <em>classifier</em> over thousands of VoxCeleb speakers. After training, the classification head is thrown away; the layer before it is the embedding. Because it had to separate thousands of voices, that layer encodes voice identity and suppresses content (what was said) and channel.</p>
+<pre><code>from speechbrain.inference.speaker import EncoderClassifier     # (older: speechbrain.pretrained)
+ecapa = EncoderClassifier.from_hparams(source="speechbrain/spkrec-ecapa-voxceleb", run_opts={"device": device})
+wave, sr = torchaudio.load("meeting.wav")            # (channels, N) — must be 16 kHz mono
+seg = wave[:, int(s*sr):int(e*sr)].to(device)        # (1, n)
+with torch.no_grad():
+    emb = ecapa.encode_batch(seg)                    # (1, 1, 192)
+emb = emb.squeeze().cpu().numpy()                    # (192,)</code></pre>
+<p>Input facts (2026T2 Q4): trained on <b>single-channel 16 kHz</b>; accepts <b>variable-length</b> input and returns a fixed-size vector; you do <b>not</b> extract MFCCs yourself (the model computes filterbanks internally). Input shape (batch, samples); a stereo (2, N) tensor is read as a batch of two and yields two embeddings (2026T2 Q16).</p>
+<p>Good practice (2026T1 Q10): move model and tensors with <code>.to(device)</code>, normalise waveforms, batch segments when you can, use <code>torch.no_grad()</code>. Never pass text tokens to a speaker encoder.</p>
+
+<h2 id="clu">5. Step 4: clustering</h2>
+<p>We have one 192-d vector per segment and no labels. <b>Agglomerative hierarchical clustering (AHC)</b>: each segment starts as its own cluster; at every step merge the two closest clusters; stop when K clusters remain (K known) or when the closest pair is farther than a threshold (K unknown). The merge history is the dendrogram.</p>
+<table><tr><th>Linkage</th><th>Cluster distance =</th><th>Behaviour</th></tr>
+<tr><td>single</td><td>min over pairs</td><td>chaining; one noisy segment can bridge two speakers</td></tr>
+<tr><td>complete</td><td>max over pairs</td><td>tight, equal-size clusters; sensitive to outliers</td></tr>
+<tr><td>average</td><td>mean over pairs</td><td>balanced; the usual partner of cosine distance</td></tr>
+<tr><td>ward</td><td>increase in total within-cluster variance</td><td>sklearn's <b>default</b>; requires euclidean</td></tr></table>
+<p>"Web linkage" and "hierarchical linkage" are not things (2026T2 Q20). Spectral clustering and k-means are alternatives; k-means needs K and spherical clusters, AHC does not need K if you give a threshold.</p>
+<pre><code>from sklearn.cluster import AgglomerativeClustering
+labels = AgglomerativeClustering(n_clusters=2).fit_predict(E)                         # lecture: ward + euclidean
+labels = AgglomerativeClustering(n_clusters=2, metric="cosine", linkage="average").fit_predict(E)   # cosine version
+labels = AgglomerativeClustering(n_clusters=None, distance_threshold=0.7, metric="cosine", linkage="average").fit_predict(E)  # K unknown</code></pre>
+<div class="box trick"><b class="tag">Memory trick</b>Linkages: <b>S</b>ingle, <b>C</b>omplete, <b>A</b>verage, <b>W</b>ard → "<b>SCAW</b>": the four ways to measure how far apart two <i>flocks</i> are.</div>
+
+<h2 id="merge">6. Step 5: label, merge, score</h2>
+<p>Each segment gets <code>SPEAKER {label+1}</code>. Consecutive segments with the same label are merged into one row with start, end, concatenated text (the lecture's <code>objects</code> loop). For video, the lecture overlays the label with moviepy; that part is presentation, not diarization.</p>
+<p>Scoring: <b>DER</b> adds three kinds of time: speech the system missed, non-speech it called speech, and speech given the wrong speaker (after the best mapping of anonymous labels to true speakers). The notebook computes the last term only, on a synthetic file where the truth is known.</p>
+
+<h2 id="fail">7. Failure modes (the quiz's favourite)</h2>
+<table><tr><th>Symptom</th><th>Most likely cause</th><th>Fix</th></tr>
+<tr><td>One speaker's turn is split into SPEAKER 1 / 3 / 5 while the words are right (2025T2 Q339, 2025T1 Q189)</td><td><b>Segments too short</b> → noisy embeddings → clustering scatters them. Possibly also K set too high.</td><td>Longer segments / merge adjacent short ones; set K correctly or use a threshold; smooth labels over time.</td></tr>
+<tr><td>Labels flip mid-sentence at odd times</td><td>Whisper timestamps and diarization segments do not line up</td><td>Align on overlap; use word-level timestamps.</td></tr>
+<tr><td>Two speakers merged into one</td><td>Similar voices, K too low, poor-quality or very short audio</td><td>Better embedding model; threshold tuning; longer context.</td></tr>
+<tr><td>A "speaker" that is just silence/music</td><td>No VAD</td><td>Add VAD before embedding.</td></tr>
+<tr><td>Wrong words but right speakers</td><td>ASR problem, not diarization</td><td>Bigger Whisper, language set correctly.</td></tr></table>
+<p>Not a cause: "the transcription model misrecognised words" (text errors do not affect embeddings) and "Whisper assigns labels randomly" (it assigns none).</p>
+
+<h2 id="lecture">8. The lecture notebook, line by line</h2>
+<table><tr><th>Cell</th><th>What it does</th></tr>
+<tr><td><code>ffmpeg -i in.mp3 -ar 16000 -ac 1 -c:a pcm_s16le out.wav</code></td><td>Convert to 16 kHz, mono, 16-bit PCM: what both Whisper and ECAPA expect.</td></tr>
+<tr><td><code>audio_data, sr = torchaudio.load(...)</code>; <code>if shape[0] &gt; 1: mean(dim=0, keepdim=True)</code></td><td>(channels, N); force mono.</td></tr>
+<tr><td><code>whisper.load_model("base").transcribe(file, task="transcribe", language="en", beam_size=5, best_of=5)</code></td><td>OpenAI whisper package. Returns <code>segments</code> with start/end/text. <code>beam_size</code> improves decoding, never guarantees accuracy.</td></tr>
+<tr><td><code>EncoderClassifier.from_hparams("speechbrain/spkrec-ecapa-voxceleb")</code></td><td>Load ECAPA; 192-d.</td></tr>
+<tr><td>loop: slice waveform by segment → <code>encode_batch</code> → <code>embeddings[i]</code></td><td>One embedding per Whisper segment; matrix (n_segments, 192).</td></tr>
+<tr><td><code>shc.dendrogram(shc.linkage(embeddings, method="ward"))</code></td><td>Visualise the merge tree.</td></tr>
+<tr><td><code>AgglomerativeClustering(n_clusters=2).fit(embeddings)</code>; <code>.labels_</code></td><td>Ward/euclidean; K fixed to 2.</td></tr>
+<tr><td>merge loop → <code>pd.DataFrame</code></td><td>Consecutive same-speaker segments joined.</td></tr></table>
+
+<h2 id="pairs">9. Confusable pairs</h2>
+<div class="pair"><div><h4>Diarization</h4>Who spoke when; anonymous labels; unsupervised clustering.</div><div><h4>Speaker identification</h4>Which enrolled person; supervised classification against known embeddings.</div></div>
+<div class="pair"><div><h4>ECAPA (<code>spkrec-ecapa-voxceleb</code>)</h4>192-d. Week 6 diarization.</div><div><h4>x-vector (<code>spkrec-xvect-voxceleb</code>)</h4>512-d. Week 8 SpeechT5 speaker conditioning.</div></div>
+<div class="pair"><div><h4>Cosine similarity</h4>High = same speaker. Range −1…1.</div><div><h4>Cosine distance</h4>1 − similarity. Low = same speaker. What <code>metric="cosine"</code> uses.</div></div>
+<div class="pair"><div><h4>Segmentation</h4>Where to cut (time boundaries).</div><div><h4>Clustering</h4>Which cuts belong to the same voice.</div></div>
+<div class="pair"><div><h4>Whisper's role</h4>Text + timestamps. Optional.</div><div><h4>Embedding model's role</h4>Voice identity vectors. Required.</div></div>
+
+<h2 id="num">10. Numericals (worked)</h2>
+<table><tr><th>Question</th><th>Working</th><th>Answer</th></tr>
+<tr><td>Memory for 200 speakers × 15 segments × 512-d float32 (2025T3 Q214)</td><td>3000 × 512 × 4 B = 6 144 000 B / 1 048 576</td><td>5.86 → <b>6 MB</b></td></tr>
+<tr><td>Embedding matrix for 37 Whisper segments with ECAPA</td><td>rows × dim</td><td>(37, 192)</td></tr>
+<tr><td>Number of merges AHC performs to go from n segments to K clusters</td><td>n − K</td><td>e.g. 37 − 2 = 35</td></tr>
+<tr><td>Pairwise distances computed for n segments</td><td>n(n−1)/2</td><td>37 → 666</td></tr>
+<tr><td>Embedding memory in Q214 if ECAPA (192-d) were used instead</td><td>3000 × 192 × 4 / 1 048 576</td><td>2.2 MB</td></tr></table>
+
+<h2 id="edge">11. Edge cases</h2>
+<ul><li>Overlapping speech (two people at once): single-label AHC cannot represent it; modern end-to-end diarization (EEND) can.</li>
+<li>K = 1 (monologue): with <code>n_clusters=2</code> AHC will still split it; use a threshold.</li>
+<li>Segments shorter than ~0.5 s: embeddings unreliable; most systems drop or merge them.</li>
+<li>Different microphones/channels per speaker make clustering <em>easier</em> (channel leaks into embeddings), but the same speaker on two channels may split.</li>
+<li>Embeddings should be L2-normalised before euclidean/ward clustering; otherwise cosine and euclidean orderings differ.</li></ul>
+
+<h2 id="quiz">12. Past-paper questions on this module</h2>
+<div class="q"><span class="src">2025T3 Q200 · 3 marks</span><p>Primary role of agglomerative clustering in an embedding-based pipeline?</p><details><summary>Answer</summary>Compare the (cosine) distance between segment embeddings and iteratively merge the closest until the target number of speakers is reached.</details></div>
+<div class="q"><span class="src">2025T2 Q339 · 3 marks</span><p>One speaker's segments broken into many with different labels; transcript perfect. Most likely cause?</p><details><summary>Answer</summary>Segments too short / fragmented, so the embeddings are unreliable and clustering scatters them (over-segmentation). Not a transcription issue.</details></div>
+<div class="q"><span class="src">2025T1 Q189 · 3 marks (MSQ)</span><p>Definite causes of speaker labels changing mid-sentence?</p><details><summary>Answer</summary>Segments too short → clustering misclassifies; timestamps from Whisper not aligned with the diarization output. Not: "Whisper assigns random labels", not: misrecognised words.</details></div>
+<div class="q"><span class="src">2025T1 Q191 / 2025T3 Q207 / 2026T1 Q8 / 2026T2 Q3 · MSQ</span><p>Essential components?</p><details><summary>Answer</summary>VAD/segmentation, speaker-embedding extraction (x-vector/ECAPA), similarity/distance computation, clustering (AHC/spectral), alignment and merging. Not: STT (optional), LID, TTS, POS, NER.</details></div>
+<div class="q"><span class="src">2026T1 Q9 · 4 marks (MSQ)</span><p>How can Whisper be used inside a diarization pipeline?</p><details><summary>Answer</summary>As the ASR backend for transcription, and to provide timestamps for aligning speaker segments. Not as the clustering algorithm, not as the embedding extractor.</details></div>
+<div class="q"><span class="src">2026T2 Q4 · 3 marks (MSQ)</span><p>Expected input of <code>speechbrain/spkrec-ecapa-voxceleb</code>?</p><details><summary>Answer</summary>Mono, 16 kHz, variable-length input → fixed-size embedding. You do <em>not</em> hand-extract MFCCs.</details></div>
+<div class="q"><span class="src">2026T2 Q20 · 2 marks (MSQ)</span><p>Possible linkages in agglomerative clustering?</p><details><summary>Answer</summary>Ward, single (also complete, average). Not "web", not "hierarchical".</details></div>
+<div class="q"><span class="src">2026T1 Q10 · 4 marks (MSQ)</span><p>Recommended practices with SpeechBrain + PyTorch?</p><details><summary>Answer</summary><code>.to(device)</code>, normalise waveforms, batch the segments, <code>torch.no_grad()</code>. Never pass text tokens to the speaker encoder.</details></div>
+<div class="box nb">Now run <b>M2_speaker_diarization.ipynb</b>. The two cells to stare at: the cosine-similarity checkerboard (2.5) and the short-segment failure table (2.8). Those are the quiz, made visible.</div>
+
+</main><footer>DLP · Quiz 2 study material · built 27 Nov 2026 · pairs with the module notebook</footer></body></html>

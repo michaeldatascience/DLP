@@ -18,6 +18,10 @@ Study material for weeks 1–4 of the IIT Madras BS course **Deep Learning Pract
 
 Earlier single-topic pages (Spine, Transformer Anatomy, Three Architectures, Memory Ledger, One Block, From Corpus to Loss, Five Levers) are now tabs inside the two workshops.
 
+## Quiz 2 — speech module (weeks 5–8)
+
+Audio foundations, language identification, diarization, ASR (CTC + Whisper), TTS: five explainer pages with past-paper questions and five Colab notebooks. **→ [Open the Q2 kit](https://michaeldatascience.github.io/DLP/Q2/)** · [`Q2/README.md`](Q2/README.md)
+
 ## Two errors found in the course material
 
 - The week-2 deck's last Viterbi node reads **−15.51** for `whereby`. The correct sum is −8.21 + −7.34 = **−15.55**.
