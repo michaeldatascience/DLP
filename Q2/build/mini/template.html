@@ -30,7 +30,7 @@ p{margin:6px 0;max-width:70ch}
 .top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:end}
 .terms{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:14px;background:var(--soft);border-radius:10px;padding:12px 14px}
 .terms b{font-weight:600}
-.ribbon{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:24px}
+.ribbon{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:24px}
 .st{border-top:4px solid var(--pos);padding:8px 6px 0;font-size:13px;color:var(--mut);text-decoration:none;display:block}
 .st b{display:block;color:var(--ink);font-size:14px;font-weight:600}
 .st.frozen{border-color:var(--mut)}
@@ -75,7 +75,10 @@ th{font-weight:600}
 .cols p{font-size:15px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px}
-@media(max-width:860px){.top,.bench{grid-template-columns:minmax(0,1fr)}.ribbon{grid-template-columns:repeat(3,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
+.codey .math{font-size:12.5px}
+#s0 .bench{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#s7 .bench.first7{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+@media(max-width:860px){.top,.bench,#s0 .bench,#s7 .bench.first7{grid-template-columns:minmax(0,1fr)}.ribbon{grid-template-columns:repeat(4,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.ribbon{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:160px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -99,6 +102,49 @@ th{font-weight:600}
   <nav class="ribbon" id="ribbon"></nav>
   <label class="sw"><input type="checkbox" id="scale"> show the lecture's real sizes in the stations</label>
 </div></div>
+
+<section class="band codey" id="s0"><div class="wrap">
+  <h2>0 · What the data looks like, and what the extractor does with it</h2>
+  <p>The lecture streams <code>facebook/voxpopuli</code> (European Parliament speeches) and keeps 200 rows each of English, Spanish and Romanian. Each row is a Python dict. Only two fields are ever used: <code>audio["array"]</code> and <code>language</code>.</p>
+  <div class="bench">
+    <div class="panel"><div class="lbl">one row, <code>subset[0]</code> (field names and types are the dataset's; text values here are illustrative)</div>
+<div class="math">{
+  'audio_id'          : '20180206-0900-PLENARY-...-en_...',   # string
+  'language'          : 0,            # <span class="res">USED</span> · int label: en=0, es=3, ro=6
+  'audio'             : {
+      'path'          : '....wav',
+      'array'         : array([ 0.0012, -0.0031, ...]),   # <span class="res">USED</span> · float32, length N
+      'sampling_rate' : 16000 },
+  'raw_text'          : 'Madam President, ...',   # transcript (unused here)
+  'normalized_text'   : 'madam president ...',
+  'gender'            : 'female',
+  'speaker_id'        : '...',
+  'is_gold_transcript': True,
+  'accent'            : 'None'
+}</div>
+      <p class="note">A 5 s clip has N = 16 000 × 5 = 80 000 samples. VoxPopuli clips run from a few seconds to about 20 s, so N differs per row. In this page's mini version, N = 200.</p></div>
+    <div class="panel"><div class="lbl">extract_wav2vec_features(batch) · one row in, one dict out</div>
+<div class="math">IN : one row dict (the name "batch" is misleading:
+     it is ONE example, called once per row)
+
+processor(batch["audio"]["array"], sampling_rate=16000,
+          return_tensors="pt", padding=True)
+  -> inputs = {"input_values": tensor (1, N)}   normalised
+
+with torch.no_grad():                     # frozen, no gradients
+    outputs = model(**inputs)             # model(input_values=...)
+  -> outputs.last_hidden_state  (1, T, 768)   T ≈ N/320
+     outputs.extract_features   (1, T, 512)   CNN output, unused
+
+.squeeze()     -> (T, 768)
+.mean(dim=0)   -> (768,)    .numpy() -> numpy float32
+
+OUT: {"features": array of 768 floats,
+      "label"   : batch["language"]   # 0, 3 or 6
+      "audio"   : batch["audio"] }    # carried along, never used</div>
+      <p class="note">After 600 calls: <code>subset_with_features</code> is a list of 600 such dicts. <code>train_test_split</code> (0.2, then 0.1) gives 432 / 48 / 120 dicts, and <code>prepare_data</code> stacks them into <code>train_features</code> (432, 768) float32 and <code>train_labels</code> (432,) int64. Mini sizes: 64 / 8 / 18 clips, features (64, 8).</p></div>
+  </div>
+</div></section>
 
 <section class="band" id="s1"><div class="wrap">
   <h2>1 · Wav2Vec2's first conv slides over the raw waveform</h2>
@@ -166,6 +212,50 @@ th{font-weight:600}
       <div class="lbl">softmax over the 3 logits</div><div class="bars" id="probs"></div></div>
     <div class="panel"><div class="lbl">one fc1 unit, computed</div><div class="math" id="fcmath"></div>
       <div class="ctl"><select id="fcsel" aria-label="fc1 unit"></select></div></div>
+  </div>
+</div></section>
+
+<section class="band codey" id="s7"><div class="wrap">
+  <h2>7 · Training: forward, loss, backward, step</h2>
+  <p>The lecture's training cell, annotated. There is no DataLoader: each epoch pushes <b>all</b> training clips through at once, so one epoch is exactly <b>one</b> weight update. 20 epochs means 20 updates.</p>
+  <div class="bench first7">
+    <div class="panel"><div class="lbl">the lecture cell, with the mini run's values</div>
+<div class="math">model     = CNNModel(input_dim=1, num_classes=3)
+criterion = nn.CrossEntropyLoss()           # softmax + -log p(true), averaged
+optimizer = optim.Adam(model.parameters(), lr=0.001)   # mini run: lr=0.01
+
+for epoch in range(num_epochs):
+    model.train()                 # dropout/batch-norm in training mode (none here)
+    optimizer.zero_grad()         # 1. wipe last step's .grad (they ACCUMULATE)
+    outputs = model(train_features.unsqueeze(1).float())
+                                  # 2. FORWARD  in  (432, 1, 768) -> out (432, 3)
+                                  #    mini:      (__B__, 1, 8)   ->     (__B__, 3)
+    loss = criterion(outputs, train_labels)
+                                  # 3. LOSS  one number = mean over the batch
+                                  #    mini epoch 1: <span class="res">__L__</span>
+    loss.backward()               # 4. BACKWARD  every parameter gets .grad,
+                                  #    same shape as the parameter (__P__ numbers)
+    optimizer.step()              # 5. UPDATE  each weight moves against its grad
+
+    model.eval()                  # validation: measure only
+    with torch.no_grad():         # no graph, no .grad, no step
+        val_loss = criterion(model(val_features.unsqueeze(1).float()), val_labels)</div></div>
+    <div class="panel">
+      <div class="lbl">3 · the loss for ONE clip (first training clip, epoch 1)</div>
+      <div class="math" id="ce"></div>
+      <div class="lbl">5 · Adam's first step on fc2.bias</div>
+      <div class="scroll"><table id="adam"></table></div>
+      <p class="note">On its very first step Adam moves every weight by exactly <b>lr</b>, in the direction opposite to the gradient's sign (m̂/√v̂ = g/|g| = ±1). Later steps scale by the running averages of the gradient, so sizes differ.</p>
+    </div>
+  </div>
+  <h3>The whole run: loss per epoch</h3>
+  <div class="bench">
+    <div class="panel"><div class="fig" id="curve" style="height:230px"></div>
+      <div class="ctl"><input type="range" id="ep" min="1" max="300" value="50" aria-label="epoch"><span class="pos" id="eplbl"></span></div>
+      <div class="legend"><span><i style="background:var(--pos)"></i>train loss</span><span><i style="background:var(--neg)"></i>validation loss</span><span>dashed line: ln 3 = 1.099, the loss of a model that guesses 1/3 for every class</span></div></div>
+    <div class="panel"><div class="lbl">reading the curve</div>
+      <p style="font-size:15px">Epoch 1 starts near <b>ln 3</b>: untrained logits are close to equal, so each class gets about 1/3. For ~20 epochs it barely moves, then drops fast once the convolutions find a useful pattern. By epoch 100 both losses are near 0 and validation accuracy is 100%. The lecture stops at 20 epochs with lr 0.001, so its head is still early in this curve; on real Wav2Vec2 features the drop comes much sooner because the features are far better.</p>
+      <p style="font-size:15px">If train loss kept falling while validation loss rose, that would be overfitting. The lecture head has 6.4 M parameters for 432 clips, so watch for it there.</p></div>
   </div>
 </div></section>
 
@@ -241,15 +331,17 @@ function listing(terms, bias, raw, post, postName) {
 
 /* ---------- ribbon ---------- */
 const stations = [
+  ['s0', 'Dataset row', '{audio, language, …}', '{audio, language, …}', true],
   ['s1', 'Raw wave', '(1, 200)', '(1, 80 000)', true],
   ['s2', 'Wav2Vec2 CNN', '(4, 19)', '(512, 249)', true],
   ['s3', 'Transformer → mean', '(19, 8) → (8,)', '(249, 768) → (768,)', true],
   ['s4', 'Head conv 1', '(4, 8)', '(128, 768)', false],
   ['s5', 'Pool, conv 2, pool', '(8, 2)', '(256, 192)', false],
-  ['s6', 'fc1 → fc2', '16 → 8 → 3', '49 152 → 128 → 3', false]];
+  ['s6', 'fc1 → fc2', '16 → 8 → 3', '49 152 → 128 → 3', false],
+  ['s7', 'Training loop', '64 clips · 300 steps', '432 clips · 20 steps', false]];
 function ribbon() {
   const big = $('scale').checked;
-  $('ribbon').innerHTML = stations.map(([id, n, a, b, fr]) => `<a class="st ${fr ? 'frozen' : ''}" href="#${id}"><b>${n}</b><span>${big ? b : a}</span><br>${fr ? 'frozen' : 'trained'}</a>`).join('');
+  $('ribbon').innerHTML = stations.map(([id, n, a, b, fr]) => `<a class="st ${fr ? 'frozen' : ''}" href="#${id}"><b>${n}</b><span>${big ? b : a}</span><br>${id === 's0' ? 'input' : id === 's7' ? 'how' : fr ? 'frozen' : 'trained'}</a>`).join('');
 }
 $('scale').onchange = ribbon; ribbon();
 
@@ -340,6 +432,37 @@ const names = ['class 0 · 400 Hz', 'class 1 · 2 kHz', 'class 2 · 5 kHz'];
 $('probs').innerHTML = D.probs.map((p, i) => `<div><span style="text-align:left">${names[i]}</span><i style="width:${Math.max(1, p * 100)}%;${i === D.label ? '' : 'background:var(--mut)'}"></i><span>${(p * 100).toFixed(1)}%</span></div>`).join('') +
   `<p style="font-size:14px;color:var(--mut)">logits ${D.logits.map(v => v.toFixed(2)).join(', ')} · true class ${D.label} · predicted ${D.logits.indexOf(Math.max(...D.logits))}</p>`;
 
+
+/* ---------- 7 · training ---------- */
+const TR = __TRAIN__;
+{
+  const o = TR.one, st = TR.step1;
+  $('ce').innerHTML = `logits (3 raw scores)  [${o.logits.map(v => f(v)).join(', ')} ]\n` +
+    `softmax -> probabilities [${o.probs.map(v => f(v)).join(', ')} ]\n` +
+    `true class = ${o.label}  ->  p(true) = ${o.probs[o.label].toFixed(4)}\n` +
+    `loss = -ln(${o.probs[o.label].toFixed(4)}) = <span class="res">${o.ce.toFixed(4)}</span>\n\n` +
+    `first 5 clips: [${st.per_sample_first5.map(v => v.toFixed(3)).join(', ')}, ...]\n` +
+    `mean over all ${st.batch_shape[0]} clips = <span class="res">${st.loss.toFixed(4)}</span>  (this is loss.item())`;
+  $('adam').innerHTML = '<thead><tr><th>fc2.bias</th><th>before</th><th>grad</th><th>after</th><th>change</th></tr></thead><tbody>' +
+    st.fc2_bias_before.map((b, i) => `<tr><td>class ${i}</td><td>${b.toFixed(4)}</td><td>${st.fc2_bias_grad[i].toFixed(4)}</td><td>${st.fc2_bias_after[i].toFixed(4)}</td><td>${st.delta[i] > 0 ? '+' : ''}${st.delta[i].toFixed(4)}</td></tr>`).join('') + '</tbody>';
+  const C = TR.curve, ep = $('ep');
+  const drawCurve = () => {
+    const el = $('curve'), w = el.clientWidth, h = el.clientHeight, L = 40, R = 14, T = 10, B = 26, ymax = 1.3;
+    const x = e => L + (e - 1) / (C.length - 1) * (w - L - R), y = v => T + (1 - Math.min(v, ymax) / ymax) * (h - T - B);
+    const line = (k, col) => `<path d="${C.map((c, i) => `${i ? 'L' : 'M'}${x(c[0]).toFixed(1)},${y(c[k]).toFixed(1)}`).join('')}" fill="none" stroke="${col}" stroke-width="2"/>`;
+    const e = +ep.value, c = C[e - 1];
+    const yt = [0, 0.5, 1].map(v => `<line x1="${L}" x2="${w - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+    const xt = [1, 50, 100, 150, 200, 250, 300].filter((_, i) => w > 460 || i % 2 === 0).map(v => `<text x="${x(v)}" y="${h - 6}" text-anchor="middle">${v}</text>`).join('');
+    el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="training and validation loss per epoch">${yt}${xt}
+      <line x1="${L}" x2="${w - R}" y1="${y(Math.log(3))}" y2="${y(Math.log(3))}" stroke="var(--mut)" stroke-dasharray="4 4"/>
+      ${line(2, 'var(--neg)')}${line(1, 'var(--pos)')}
+      <line x1="${x(e)}" x2="${x(e)}" y1="${T}" y2="${h - B}" stroke="var(--ink)" stroke-width="1"/>
+      <circle cx="${x(e)}" cy="${y(c[1])}" r="4.5" fill="var(--pos)"/><circle cx="${x(e)}" cy="${y(c[2])}" r="4.5" fill="var(--neg)"/></svg>`;
+    $('eplbl').textContent = `epoch ${e}: train ${c[1].toFixed(4)} · val ${c[2].toFixed(4)} · val acc ${(c[3] * 100).toFixed(0)}%`;
+  };
+  ep.oninput = drawCurve;
+  new ResizeObserver(drawCurve).observe($('curve'));
+}
 /* scale table */
 const rows = [
   ['Clip', '200 samples', '80 000 samples (5 s)', 'samples = 16 000 × seconds'],

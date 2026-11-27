@@ -30,7 +30,7 @@ p{margin:6px 0;max-width:70ch}
 .top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:end}
 .terms{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:14px;background:var(--soft);border-radius:10px;padding:12px 14px}
 .terms b{font-weight:600}
-.ribbon{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:24px}
+.ribbon{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:24px}
 .st{border-top:4px solid var(--pos);padding:8px 6px 0;font-size:13px;color:var(--mut);text-decoration:none;display:block}
 .st b{display:block;color:var(--ink);font-size:14px;font-weight:600}
 .st.frozen{border-color:var(--mut)}
@@ -75,7 +75,10 @@ th{font-weight:600}
 .cols p{font-size:15px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px}
-@media(max-width:860px){.top,.bench{grid-template-columns:minmax(0,1fr)}.ribbon{grid-template-columns:repeat(3,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
+.codey .math{font-size:12.5px}
+#s0 .bench{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#s7 .bench.first7{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+@media(max-width:860px){.top,.bench,#s0 .bench,#s7 .bench.first7{grid-template-columns:minmax(0,1fr)}.ribbon{grid-template-columns:repeat(4,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.ribbon{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:160px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -99,6 +102,49 @@ th{font-weight:600}
   <nav class="ribbon" id="ribbon"></nav>
   <label class="sw"><input type="checkbox" id="scale"> show the lecture's real sizes in the stations</label>
 </div></div>
+
+<section class="band codey" id="s0"><div class="wrap">
+  <h2>0 · What the data looks like, and what the extractor does with it</h2>
+  <p>The lecture streams <code>facebook/voxpopuli</code> (European Parliament speeches) and keeps 200 rows each of English, Spanish and Romanian. Each row is a Python dict. Only two fields are ever used: <code>audio["array"]</code> and <code>language</code>.</p>
+  <div class="bench">
+    <div class="panel"><div class="lbl">one row, <code>subset[0]</code> (field names and types are the dataset's; text values here are illustrative)</div>
+<div class="math">{
+  'audio_id'          : '20180206-0900-PLENARY-...-en_...',   # string
+  'language'          : 0,            # <span class="res">USED</span> · int label: en=0, es=3, ro=6
+  'audio'             : {
+      'path'          : '....wav',
+      'array'         : array([ 0.0012, -0.0031, ...]),   # <span class="res">USED</span> · float32, length N
+      'sampling_rate' : 16000 },
+  'raw_text'          : 'Madam President, ...',   # transcript (unused here)
+  'normalized_text'   : 'madam president ...',
+  'gender'            : 'female',
+  'speaker_id'        : '...',
+  'is_gold_transcript': True,
+  'accent'            : 'None'
+}</div>
+      <p class="note">A 5 s clip has N = 16 000 × 5 = 80 000 samples. VoxPopuli clips run from a few seconds to about 20 s, so N differs per row. In this page's mini version, N = 200.</p></div>
+    <div class="panel"><div class="lbl">extract_wav2vec_features(batch) · one row in, one dict out</div>
+<div class="math">IN : one row dict (the name "batch" is misleading:
+     it is ONE example, called once per row)
+
+processor(batch["audio"]["array"], sampling_rate=16000,
+          return_tensors="pt", padding=True)
+  -> inputs = {"input_values": tensor (1, N)}   normalised
+
+with torch.no_grad():                     # frozen, no gradients
+    outputs = model(**inputs)             # model(input_values=...)
+  -> outputs.last_hidden_state  (1, T, 768)   T ≈ N/320
+     outputs.extract_features   (1, T, 512)   CNN output, unused
+
+.squeeze()     -> (T, 768)
+.mean(dim=0)   -> (768,)    .numpy() -> numpy float32
+
+OUT: {"features": array of 768 floats,
+      "label"   : batch["language"]   # 0, 3 or 6
+      "audio"   : batch["audio"] }    # carried along, never used</div>
+      <p class="note">After 600 calls: <code>subset_with_features</code> is a list of 600 such dicts. <code>train_test_split</code> (0.2, then 0.1) gives 432 / 48 / 120 dicts, and <code>prepare_data</code> stacks them into <code>train_features</code> (432, 768) float32 and <code>train_labels</code> (432,) int64. Mini sizes: 64 / 8 / 18 clips, features (64, 8).</p></div>
+  </div>
+</div></section>
 
 <section class="band" id="s1"><div class="wrap">
   <h2>1 · Wav2Vec2's first conv slides over the raw waveform</h2>
@@ -166,6 +212,50 @@ th{font-weight:600}
       <div class="lbl">softmax over the 3 logits</div><div class="bars" id="probs"></div></div>
     <div class="panel"><div class="lbl">one fc1 unit, computed</div><div class="math" id="fcmath"></div>
       <div class="ctl"><select id="fcsel" aria-label="fc1 unit"></select></div></div>
+  </div>
+</div></section>
+
+<section class="band codey" id="s7"><div class="wrap">
+  <h2>7 · Training: forward, loss, backward, step</h2>
+  <p>The lecture's training cell, annotated. There is no DataLoader: each epoch pushes <b>all</b> training clips through at once, so one epoch is exactly <b>one</b> weight update. 20 epochs means 20 updates.</p>
+  <div class="bench first7">
+    <div class="panel"><div class="lbl">the lecture cell, with the mini run's values</div>
+<div class="math">model     = CNNModel(input_dim=1, num_classes=3)
+criterion = nn.CrossEntropyLoss()           # softmax + -log p(true), averaged
+optimizer = optim.Adam(model.parameters(), lr=0.001)   # mini run: lr=0.01
+
+for epoch in range(num_epochs):
+    model.train()                 # dropout/batch-norm in training mode (none here)
+    optimizer.zero_grad()         # 1. wipe last step's .grad (they ACCUMULATE)
+    outputs = model(train_features.unsqueeze(1).float())
+                                  # 2. FORWARD  in  (432, 1, 768) -> out (432, 3)
+                                  #    mini:      (64, 1, 8)   ->     (64, 3)
+    loss = criterion(outputs, train_labels)
+                                  # 3. LOSS  one number = mean over the batch
+                                  #    mini epoch 1: <span class="res">1.1172</span>
+    loss.backward()               # 4. BACKWARD  every parameter gets .grad,
+                                  #    same shape as the parameter (283 numbers)
+    optimizer.step()              # 5. UPDATE  each weight moves against its grad
+
+    model.eval()                  # validation: measure only
+    with torch.no_grad():         # no graph, no .grad, no step
+        val_loss = criterion(model(val_features.unsqueeze(1).float()), val_labels)</div></div>
+    <div class="panel">
+      <div class="lbl">3 · the loss for ONE clip (first training clip, epoch 1)</div>
+      <div class="math" id="ce"></div>
+      <div class="lbl">5 · Adam's first step on fc2.bias</div>
+      <div class="scroll"><table id="adam"></table></div>
+      <p class="note">On its very first step Adam moves every weight by exactly <b>lr</b>, in the direction opposite to the gradient's sign (m̂/√v̂ = g/|g| = ±1). Later steps scale by the running averages of the gradient, so sizes differ.</p>
+    </div>
+  </div>
+  <h3>The whole run: loss per epoch</h3>
+  <div class="bench">
+    <div class="panel"><div class="fig" id="curve" style="height:230px"></div>
+      <div class="ctl"><input type="range" id="ep" min="1" max="300" value="50" aria-label="epoch"><span class="pos" id="eplbl"></span></div>
+      <div class="legend"><span><i style="background:var(--pos)"></i>train loss</span><span><i style="background:var(--neg)"></i>validation loss</span><span>dashed line: ln 3 = 1.099, the loss of a model that guesses 1/3 for every class</span></div></div>
+    <div class="panel"><div class="lbl">reading the curve</div>
+      <p style="font-size:15px">Epoch 1 starts near <b>ln 3</b>: untrained logits are close to equal, so each class gets about 1/3. For ~20 epochs it barely moves, then drops fast once the convolutions find a useful pattern. By epoch 100 both losses are near 0 and validation accuracy is 100%. The lecture stops at 20 epochs with lr 0.001, so its head is still early in this curve; on real Wav2Vec2 features the drop comes much sooner because the features are far better.</p>
+      <p style="font-size:15px">If train loss kept falling while validation loss rose, that would be overfitting. The lecture head has 6.4 M parameters for 432 clips, so watch for it there.</p></div>
   </div>
 </div></section>
 
@@ -241,15 +331,17 @@ function listing(terms, bias, raw, post, postName) {
 
 /* ---------- ribbon ---------- */
 const stations = [
+  ['s0', 'Dataset row', '{audio, language, …}', '{audio, language, …}', true],
   ['s1', 'Raw wave', '(1, 200)', '(1, 80 000)', true],
   ['s2', 'Wav2Vec2 CNN', '(4, 19)', '(512, 249)', true],
   ['s3', 'Transformer → mean', '(19, 8) → (8,)', '(249, 768) → (768,)', true],
   ['s4', 'Head conv 1', '(4, 8)', '(128, 768)', false],
   ['s5', 'Pool, conv 2, pool', '(8, 2)', '(256, 192)', false],
-  ['s6', 'fc1 → fc2', '16 → 8 → 3', '49 152 → 128 → 3', false]];
+  ['s6', 'fc1 → fc2', '16 → 8 → 3', '49 152 → 128 → 3', false],
+  ['s7', 'Training loop', '64 clips · 300 steps', '432 clips · 20 steps', false]];
 function ribbon() {
   const big = $('scale').checked;
-  $('ribbon').innerHTML = stations.map(([id, n, a, b, fr]) => `<a class="st ${fr ? 'frozen' : ''}" href="#${id}"><b>${n}</b><span>${big ? b : a}</span><br>${fr ? 'frozen' : 'trained'}</a>`).join('');
+  $('ribbon').innerHTML = stations.map(([id, n, a, b, fr]) => `<a class="st ${fr ? 'frozen' : ''}" href="#${id}"><b>${n}</b><span>${big ? b : a}</span><br>${id === 's0' ? 'input' : id === 's7' ? 'how' : fr ? 'frozen' : 'trained'}</a>`).join('');
 }
 $('scale').onchange = ribbon; ribbon();
 
@@ -340,6 +432,37 @@ const names = ['class 0 · 400 Hz', 'class 1 · 2 kHz', 'class 2 · 5 kHz'];
 $('probs').innerHTML = D.probs.map((p, i) => `<div><span style="text-align:left">${names[i]}</span><i style="width:${Math.max(1, p * 100)}%;${i === D.label ? '' : 'background:var(--mut)'}"></i><span>${(p * 100).toFixed(1)}%</span></div>`).join('') +
   `<p style="font-size:14px;color:var(--mut)">logits ${D.logits.map(v => v.toFixed(2)).join(', ')} · true class ${D.label} · predicted ${D.logits.indexOf(Math.max(...D.logits))}</p>`;
 
+
+/* ---------- 7 · training ---------- */
+const TR = {"one": {"logits": [-0.0326, -0.1998, -0.2902], "probs": [0.3818, 0.323, 0.2951], "label": 1, "ce": 1.13}, "step1": {"batch_shape": [64, 1, 8], "logits_shape": [64, 3], "loss": 1.1172, "per_sample_first5": [1.13, 1.2196, 1.2223, 0.9704, 0.9692], "mean_check": 1.1172, "fc2_bias_before": [0.0113, -0.2379, -0.2858], "fc2_bias_grad": [0.0836, 0.0119, -0.0955], "fc2_bias_after": [0.0013, -0.2479, -0.2758], "delta": [-0.01, -0.01, 0.01], "n_params": 283, "grads_shapes": {"conv1.weight": [4, 1, 3], "conv1.bias": [4], "conv2.weight": [8, 4, 3], "conv2.bias": [8], "fc1.weight": [8, 16], "fc1.bias": [8], "fc2.weight": [3, 8], "fc2.bias": [3]}}, "curve": [[1, 1.1172, 1.0738, 0.5], [2, 1.1116, 1.0762, 0.5], [3, 1.1067, 1.0797, 0.5], [4, 1.1036, 1.0824, 0.5], [5, 1.1001, 1.0847, 0.5], [6, 1.096, 1.0875, 0.5], [7, 1.093, 1.0909, 0.25], [8, 1.0901, 1.0946, 0.25], [9, 1.0871, 1.0987, 0.25], [10, 1.084, 1.1031, 0.25], [11, 1.0808, 1.1078, 0.25], [12, 1.0774, 1.113, 0.25], [13, 1.0743, 1.1172, 0.25], [14, 1.0709, 1.1191, 0.25], [15, 1.0664, 1.1195, 0.25], [16, 1.0615, 1.1181, 0.25], [17, 1.0559, 1.1149, 0.25], [18, 1.049, 1.1094, 0.25], [19, 1.0407, 1.1016, 0.5], [20, 1.031, 1.0912, 0.5], [21, 1.0196, 1.0782, 0.5], [22, 1.0064, 1.0628, 0.5], [23, 0.9912, 1.045, 0.5], [24, 0.9741, 1.0251, 0.5], [25, 0.9552, 1.0031, 0.5], [26, 0.9342, 0.9795, 0.5], [27, 0.9113, 0.9552, 0.5], [28, 0.8869, 0.9309, 0.5], [29, 0.8614, 0.9068, 0.5], [30, 0.8354, 0.8823, 0.5], [31, 0.8091, 0.8567, 0.5], [32, 0.7827, 0.8293, 0.5], [33, 0.7562, 0.8003, 0.5], [34, 0.7299, 0.7706, 0.5], [35, 0.7039, 0.7409, 0.5], [36, 0.6784, 0.7128, 0.625], [37, 0.654, 0.6898, 0.625], [38, 0.6311, 0.6709, 0.625], [39, 0.6088, 0.6558, 0.625], [40, 0.5868, 0.6448, 0.625], [41, 0.5664, 0.6361, 0.625], [42, 0.5482, 0.6279, 0.75], [43, 0.5314, 0.6189, 0.75], [44, 0.5156, 0.6104, 0.75], [45, 0.5004, 0.6044, 0.75], [46, 0.4867, 0.5992, 0.75], [47, 0.4733, 0.5944, 0.75], [48, 0.4602, 0.5909, 0.75], [49, 0.4474, 0.5876, 0.75], [50, 0.4347, 0.5822, 0.75], [51, 0.4216, 0.573, 0.75], [52, 0.408, 0.5612, 0.625], [53, 0.3941, 0.5496, 0.625], [54, 0.3802, 0.5374, 0.625], [55, 0.3664, 0.527, 0.625], [56, 0.3529, 0.5193, 0.625], [57, 0.3395, 0.5156, 0.625], [58, 0.3268, 0.5121, 0.625], [59, 0.3142, 0.5105, 0.625], [60, 0.3018, 0.5069, 0.625], [61, 0.2895, 0.5008, 0.625], [62, 0.2772, 0.4947, 0.625], [63, 0.2649, 0.487, 0.625], [64, 0.2526, 0.4765, 0.625], [65, 0.2403, 0.4638, 0.625], [66, 0.2279, 0.4467, 0.75], [67, 0.2154, 0.4261, 0.75], [68, 0.203, 0.4036, 0.75], [69, 0.1909, 0.3785, 0.75], [70, 0.18, 0.3515, 0.75], [71, 0.1692, 0.3229, 0.75], [72, 0.1587, 0.2933, 0.875], [73, 0.1483, 0.2622, 0.875], [74, 0.1378, 0.231, 0.875], [75, 0.1278, 0.201, 0.875], [76, 0.1186, 0.1734, 0.875], [77, 0.1096, 0.1495, 1.0], [78, 0.1013, 0.1269, 1.0], [79, 0.0934, 0.1066, 1.0], [80, 0.0857, 0.0894, 1.0], [81, 0.0784, 0.0755, 1.0], [82, 0.0718, 0.0635, 1.0], [83, 0.066, 0.0535, 1.0], [84, 0.0606, 0.0451, 1.0], [85, 0.0555, 0.038, 1.0], [86, 0.0505, 0.0319, 1.0], [87, 0.0458, 0.0267, 1.0], [88, 0.0412, 0.0227, 1.0], [89, 0.0368, 0.0194, 1.0], [90, 0.033, 0.0167, 1.0], [91, 0.0298, 0.0144, 1.0], [92, 0.027, 0.0124, 1.0], [93, 0.0246, 0.0106, 1.0], [94, 0.0225, 0.0093, 1.0], [95, 0.0208, 0.0083, 1.0], [96, 0.0194, 0.0073, 1.0], [97, 0.0181, 0.0064, 1.0], [98, 0.0167, 0.0058, 1.0], [99, 0.0153, 0.0054, 1.0], [100, 0.014, 0.0051, 1.0], [101, 0.0127, 0.0046, 1.0], [102, 0.0117, 0.0044, 1.0], [103, 0.0108, 0.0046, 1.0], [104, 0.0101, 0.0046, 1.0], [105, 0.0094, 0.0042, 1.0], [106, 0.0088, 0.0039, 1.0], [107, 0.0083, 0.004, 1.0], [108, 0.0077, 0.0041, 1.0], [109, 0.0072, 0.0039, 1.0], [110, 0.0068, 0.0035, 1.0], [111, 0.0063, 0.0034, 1.0], [112, 0.006, 0.0033, 1.0], [113, 0.0056, 0.0032, 1.0], [114, 0.0053, 0.0029, 1.0], [115, 0.005, 0.0026, 1.0], [116, 0.0048, 0.0025, 1.0], [117, 0.0046, 0.0025, 1.0], [118, 0.0043, 0.0025, 1.0], [119, 0.0042, 0.0024, 1.0], [120, 0.004, 0.0023, 1.0], [121, 0.0038, 0.0023, 1.0], [122, 0.0036, 0.0023, 1.0], [123, 0.0035, 0.0023, 1.0], [124, 0.0033, 0.0022, 1.0], [125, 0.0032, 0.0021, 1.0], [126, 0.0031, 0.002, 1.0], [127, 0.003, 0.0019, 1.0], [128, 0.0029, 0.0018, 1.0], [129, 0.0028, 0.0017, 1.0], [130, 0.0027, 0.0017, 1.0], [131, 0.0026, 0.0017, 1.0], [132, 0.0025, 0.0016, 1.0], [133, 0.0025, 0.0015, 1.0], [134, 0.0024, 0.0015, 1.0], [135, 0.0023, 0.0014, 1.0], [136, 0.0022, 0.0014, 1.0], [137, 0.0022, 0.0013, 1.0], [138, 0.0021, 0.0013, 1.0], [139, 0.0021, 0.0013, 1.0], [140, 0.002, 0.0012, 1.0], [141, 0.002, 0.0011, 1.0], [142, 0.0019, 0.0011, 1.0], [143, 0.0019, 0.0011, 1.0], [144, 0.0018, 0.001, 1.0], [145, 0.0018, 0.001, 1.0], [146, 0.0017, 0.001, 1.0], [147, 0.0017, 0.0009, 1.0], [148, 0.0017, 0.0009, 1.0], [149, 0.0016, 0.0009, 1.0], [150, 0.0016, 0.0008, 1.0], [151, 0.0016, 0.0008, 1.0], [152, 0.0015, 0.0008, 1.0], [153, 0.0015, 0.0008, 1.0], [154, 0.0015, 0.0007, 1.0], [155, 0.0014, 0.0007, 1.0], [156, 0.0014, 0.0007, 1.0], [157, 0.0014, 0.0007, 1.0], [158, 0.0014, 0.0007, 1.0], [159, 0.0013, 0.0006, 1.0], [160, 0.0013, 0.0006, 1.0], [161, 0.0013, 0.0006, 1.0], [162, 0.0013, 0.0006, 1.0], [163, 0.0012, 0.0006, 1.0], [164, 0.0012, 0.0006, 1.0], [165, 0.0012, 0.0006, 1.0], [166, 0.0012, 0.0006, 1.0], [167, 0.0012, 0.0006, 1.0], [168, 0.0011, 0.0006, 1.0], [169, 0.0011, 0.0005, 1.0], [170, 0.0011, 0.0005, 1.0], [171, 0.0011, 0.0005, 1.0], [172, 0.0011, 0.0005, 1.0], [173, 0.0011, 0.0005, 1.0], [174, 0.001, 0.0005, 1.0], [175, 0.001, 0.0005, 1.0], [176, 0.001, 0.0005, 1.0], [177, 0.001, 0.0005, 1.0], [178, 0.001, 0.0005, 1.0], [179, 0.001, 0.0005, 1.0], [180, 0.001, 0.0005, 1.0], [181, 0.0009, 0.0005, 1.0], [182, 0.0009, 0.0005, 1.0], [183, 0.0009, 0.0005, 1.0], [184, 0.0009, 0.0005, 1.0], [185, 0.0009, 0.0005, 1.0], [186, 0.0009, 0.0004, 1.0], [187, 0.0009, 0.0004, 1.0], [188, 0.0009, 0.0004, 1.0], [189, 0.0008, 0.0004, 1.0], [190, 0.0008, 0.0004, 1.0], [191, 0.0008, 0.0004, 1.0], [192, 0.0008, 0.0004, 1.0], [193, 0.0008, 0.0004, 1.0], [194, 0.0008, 0.0004, 1.0], [195, 0.0008, 0.0004, 1.0], [196, 0.0008, 0.0004, 1.0], [197, 0.0008, 0.0004, 1.0], [198, 0.0008, 0.0004, 1.0], [199, 0.0007, 0.0004, 1.0], [200, 0.0007, 0.0004, 1.0], [201, 0.0007, 0.0004, 1.0], [202, 0.0007, 0.0004, 1.0], [203, 0.0007, 0.0004, 1.0], [204, 0.0007, 0.0004, 1.0], [205, 0.0007, 0.0004, 1.0], [206, 0.0007, 0.0004, 1.0], [207, 0.0007, 0.0004, 1.0], [208, 0.0007, 0.0004, 1.0], [209, 0.0007, 0.0004, 1.0], [210, 0.0007, 0.0004, 1.0], [211, 0.0006, 0.0004, 1.0], [212, 0.0006, 0.0004, 1.0], [213, 0.0006, 0.0004, 1.0], [214, 0.0006, 0.0003, 1.0], [215, 0.0006, 0.0003, 1.0], [216, 0.0006, 0.0003, 1.0], [217, 0.0006, 0.0003, 1.0], [218, 0.0006, 0.0003, 1.0], [219, 0.0006, 0.0003, 1.0], [220, 0.0006, 0.0003, 1.0], [221, 0.0006, 0.0003, 1.0], [222, 0.0006, 0.0003, 1.0], [223, 0.0006, 0.0003, 1.0], [224, 0.0006, 0.0003, 1.0], [225, 0.0006, 0.0003, 1.0], [226, 0.0006, 0.0003, 1.0], [227, 0.0005, 0.0003, 1.0], [228, 0.0005, 0.0003, 1.0], [229, 0.0005, 0.0003, 1.0], [230, 0.0005, 0.0003, 1.0], [231, 0.0005, 0.0003, 1.0], [232, 0.0005, 0.0003, 1.0], [233, 0.0005, 0.0003, 1.0], [234, 0.0005, 0.0003, 1.0], [235, 0.0005, 0.0003, 1.0], [236, 0.0005, 0.0003, 1.0], [237, 0.0005, 0.0003, 1.0], [238, 0.0005, 0.0003, 1.0], [239, 0.0005, 0.0003, 1.0], [240, 0.0005, 0.0003, 1.0], [241, 0.0005, 0.0003, 1.0], [242, 0.0005, 0.0003, 1.0], [243, 0.0005, 0.0003, 1.0], [244, 0.0005, 0.0003, 1.0], [245, 0.0005, 0.0003, 1.0], [246, 0.0005, 0.0003, 1.0], [247, 0.0005, 0.0003, 1.0], [248, 0.0004, 0.0003, 1.0], [249, 0.0004, 0.0003, 1.0], [250, 0.0004, 0.0003, 1.0], [251, 0.0004, 0.0003, 1.0], [252, 0.0004, 0.0003, 1.0], [253, 0.0004, 0.0002, 1.0], [254, 0.0004, 0.0002, 1.0], [255, 0.0004, 0.0002, 1.0], [256, 0.0004, 0.0002, 1.0], [257, 0.0004, 0.0002, 1.0], [258, 0.0004, 0.0002, 1.0], [259, 0.0004, 0.0002, 1.0], [260, 0.0004, 0.0002, 1.0], [261, 0.0004, 0.0002, 1.0], [262, 0.0004, 0.0002, 1.0], [263, 0.0004, 0.0002, 1.0], [264, 0.0004, 0.0002, 1.0], [265, 0.0004, 0.0002, 1.0], [266, 0.0004, 0.0002, 1.0], [267, 0.0004, 0.0002, 1.0], [268, 0.0004, 0.0002, 1.0], [269, 0.0004, 0.0002, 1.0], [270, 0.0004, 0.0002, 1.0], [271, 0.0004, 0.0002, 1.0], [272, 0.0004, 0.0002, 1.0], [273, 0.0004, 0.0002, 1.0], [274, 0.0004, 0.0002, 1.0], [275, 0.0004, 0.0002, 1.0], [276, 0.0004, 0.0002, 1.0], [277, 0.0004, 0.0002, 1.0], [278, 0.0003, 0.0002, 1.0], [279, 0.0003, 0.0002, 1.0], [280, 0.0003, 0.0002, 1.0], [281, 0.0003, 0.0002, 1.0], [282, 0.0003, 0.0002, 1.0], [283, 0.0003, 0.0002, 1.0], [284, 0.0003, 0.0002, 1.0], [285, 0.0003, 0.0002, 1.0], [286, 0.0003, 0.0002, 1.0], [287, 0.0003, 0.0002, 1.0], [288, 0.0003, 0.0002, 1.0], [289, 0.0003, 0.0002, 1.0], [290, 0.0003, 0.0002, 1.0], [291, 0.0003, 0.0002, 1.0], [292, 0.0003, 0.0002, 1.0], [293, 0.0003, 0.0002, 1.0], [294, 0.0003, 0.0002, 1.0], [295, 0.0003, 0.0002, 1.0], [296, 0.0003, 0.0002, 1.0], [297, 0.0003, 0.0002, 1.0], [298, 0.0003, 0.0002, 1.0], [299, 0.0003, 0.0002, 1.0], [300, 0.0003, 0.0002, 1.0]], "n_train": 64, "n_val": 8, "n_test": 18};
+{
+  const o = TR.one, st = TR.step1;
+  $('ce').innerHTML = `logits (3 raw scores)  [${o.logits.map(v => f(v)).join(', ')} ]\n` +
+    `softmax -> probabilities [${o.probs.map(v => f(v)).join(', ')} ]\n` +
+    `true class = ${o.label}  ->  p(true) = ${o.probs[o.label].toFixed(4)}\n` +
+    `loss = -ln(${o.probs[o.label].toFixed(4)}) = <span class="res">${o.ce.toFixed(4)}</span>\n\n` +
+    `first 5 clips: [${st.per_sample_first5.map(v => v.toFixed(3)).join(', ')}, ...]\n` +
+    `mean over all ${st.batch_shape[0]} clips = <span class="res">${st.loss.toFixed(4)}</span>  (this is loss.item())`;
+  $('adam').innerHTML = '<thead><tr><th>fc2.bias</th><th>before</th><th>grad</th><th>after</th><th>change</th></tr></thead><tbody>' +
+    st.fc2_bias_before.map((b, i) => `<tr><td>class ${i}</td><td>${b.toFixed(4)}</td><td>${st.fc2_bias_grad[i].toFixed(4)}</td><td>${st.fc2_bias_after[i].toFixed(4)}</td><td>${st.delta[i] > 0 ? '+' : ''}${st.delta[i].toFixed(4)}</td></tr>`).join('') + '</tbody>';
+  const C = TR.curve, ep = $('ep');
+  const drawCurve = () => {
+    const el = $('curve'), w = el.clientWidth, h = el.clientHeight, L = 40, R = 14, T = 10, B = 26, ymax = 1.3;
+    const x = e => L + (e - 1) / (C.length - 1) * (w - L - R), y = v => T + (1 - Math.min(v, ymax) / ymax) * (h - T - B);
+    const line = (k, col) => `<path d="${C.map((c, i) => `${i ? 'L' : 'M'}${x(c[0]).toFixed(1)},${y(c[k]).toFixed(1)}`).join('')}" fill="none" stroke="${col}" stroke-width="2"/>`;
+    const e = +ep.value, c = C[e - 1];
+    const yt = [0, 0.5, 1].map(v => `<line x1="${L}" x2="${w - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+    const xt = [1, 50, 100, 150, 200, 250, 300].filter((_, i) => w > 460 || i % 2 === 0).map(v => `<text x="${x(v)}" y="${h - 6}" text-anchor="middle">${v}</text>`).join('');
+    el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="training and validation loss per epoch">${yt}${xt}
+      <line x1="${L}" x2="${w - R}" y1="${y(Math.log(3))}" y2="${y(Math.log(3))}" stroke="var(--mut)" stroke-dasharray="4 4"/>
+      ${line(2, 'var(--neg)')}${line(1, 'var(--pos)')}
+      <line x1="${x(e)}" x2="${x(e)}" y1="${T}" y2="${h - B}" stroke="var(--ink)" stroke-width="1"/>
+      <circle cx="${x(e)}" cy="${y(c[1])}" r="4.5" fill="var(--pos)"/><circle cx="${x(e)}" cy="${y(c[2])}" r="4.5" fill="var(--neg)"/></svg>`;
+    $('eplbl').textContent = `epoch ${e}: train ${c[1].toFixed(4)} · val ${c[2].toFixed(4)} · val acc ${(c[3] * 100).toFixed(0)}%`;
+  };
+  ep.oninput = drawCurve;
+  new ResizeObserver(drawCurve).observe($('curve'));
+}
 /* scale table */
 const rows = [
   ['Clip', '200 samples', '80 000 samples (5 s)', 'samples = 16 000 × seconds'],
