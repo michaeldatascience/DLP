@@ -16,6 +16,8 @@ Each module is a pair: an **explainer page** (terms defined first → one-idea a
 | 4 | Speaker diarization | 6 | [M2](https://michaeldatascience.github.io/DLP/Q2/pages/M2_diarization.html) | [`M2_speaker_diarization.ipynb`](notebooks/M2_speaker_diarization.ipynb) · [Colab](https://colab.research.google.com/github/michaeldatascience/DLP/blob/main/Q2/notebooks/M2_speaker_diarization.ipynb) | CPU ok |
 | 5 | Text-to-speech | 8 | [M4](https://michaeldatascience.github.io/DLP/Q2/pages/M4_tts.html) | [`M4_text_to_speech.ipynb`](notebooks/M4_text_to_speech.ipynb) · [Colab](https://colab.research.google.com/github/michaeldatascience/DLP/blob/main/Q2/notebooks/M4_text_to_speech.ipynb) | CPU ok |
 
+**Warm-up from Quiz 1:** the weeks 1–4 toolkit notebook ([`notebooks/02_dlp_toolkit_weeks1-4.ipynb`](../notebooks/02_dlp_toolkit_weeks1-4.ipynb)) has a bridge into this module: §5.6 sequence-to-sequence in 🤗 (what Whisper is), §7.1 audio samples and frames, §7.2 padding and masking variable-length audio, §7.3 the 🤗 audio models as shapes. Its §2.5 (`-100` labels), §3.6 (training loop) and §6.3–6.4 (gradient accumulation, checkpointing) are reused by every speech notebook here.
+
 ASR (week 7) is taken before diarization and TTS because NPPE-2 (disfluency restoration on Hindi audio, scored by WER) depends on it.
 
 ## Data used in the notebooks

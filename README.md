@@ -15,12 +15,13 @@ Study material for weeks 1–4 of the IIT Madras BS course **Deep Learning Pract
 | [Memory Workshop](https://michaeldatascience.github.io/DLP/memory.html) | Week 4 | The four copies · five memory techniques · LoRA on a real matrix · stacking them · exam questions |
 | [Mock Papers](https://michaeldatascience.github.io/DLP/mocks.html) | Assessment | Two 50-mark papers with timer, auto-marking and solutions |
 | [`notebooks/01_tokenizers_from_scratch.ipynb`](notebooks/01_tokenizers_from_scratch.ipynb) | Week 2 code | BPE, WordPiece and Viterbi in plain Python, asserted against the lecture slides |
+| [`notebooks/02_dlp_toolkit_weeks1-4.ipynb`](notebooks/02_dlp_toolkit_weeks1-4.ipynb) · [Colab](https://colab.research.google.com/github/michaeldatascience/DLP/blob/main/notebooks/02_dlp_toolkit_weeks1-4.ipynb) | Weeks 1–4 code | The Quiz 1 summary in code: data, tokenizers, PyTorch core, a transformer from scratch, 🤗 heads and `Trainer`, memory/LoRA, a bridge to audio and vision, 15 exercises with solutions. Runs offline on CPU |
 
 Earlier single-topic pages (Spine, Transformer Anatomy, Three Architectures, Memory Ledger, One Block, From Corpus to Loss, Five Levers) are now tabs inside the two workshops.
 
 ## Quiz 2 — speech module (weeks 5–8)
 
-Audio foundations, language identification, diarization, ASR (CTC + Whisper), TTS: five explainer pages with past-paper questions and five Colab notebooks. **→ [Open the Q2 kit](https://michaeldatascience.github.io/DLP/Q2/)** · [`Q2/README.md`](Q2/README.md)
+Audio foundations, language identification, diarization, ASR (CTC + Whisper), TTS: five explainer pages with past-paper questions and five Colab notebooks. Before starting, Parts 5.6 (seq2seq) and 7 (audio basics) of the weeks 1–4 toolkit notebook are a good warm-up. **→ [Open the Q2 kit](https://michaeldatascience.github.io/DLP/Q2/)** · [`Q2/README.md`](Q2/README.md)
 
 ## Two errors found in the course material
 
