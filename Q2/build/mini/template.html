@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 5 convolutions, stepped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning: a lab notebook page you can operate
+   IDEA a signal bench: the clip runs left to right through five stations, each convolution is a window you slide by hand
+   PICTURE the waveform with the kernel window riding on it, its output strip filling cell by cell
+   COLOUR white ground, ink #14110f, ultramarine #1d2bd8 for positive/active, vermilion #d4471f for negative, cool grey
+   TYPE Spectral 500 headings + Inter text
+   LAYOUT laptop: title + station ribbon across the top, stepper below with drawing left and arithmetic right; phone: stacked, drawing first */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d6170,#a3a6b8);--line:light-dark(#e2e3ea,#2a2c3d);--soft:light-dark(#f4f5f9,#161827);--pos:light-dark(#1d2bd8,#7d88ff);--neg:light-dark(#d4471f,#ff8a63);--hi:light-dark(#ffd84d,#ffd84d);--card:light-dark(#ffffff,#121423)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+h3{font-size:16px;margin:18px 0 4px;font-weight:600}
+p{margin:6px 0;max-width:70ch}
+.lede{color:var(--mut);font-size:17px;max-width:62ch;margin-top:10px}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:end}
+.terms{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:14px;background:var(--soft);border-radius:10px;padding:12px 14px}
+.terms b{font-weight:600}
+.ribbon{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:24px}
+.st{border-top:4px solid var(--pos);padding:8px 6px 0;font-size:13px;color:var(--mut);text-decoration:none;display:block}
+.st b{display:block;color:var(--ink);font-size:14px;font-weight:600}
+.st.frozen{border-color:var(--mut)}
+.st span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sw{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--mut)}
+section{border-top:1px solid var(--line)}
+.bench{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-top:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.fig{position:relative;height:190px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button,select{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button:hover,select:hover{border-color:var(--pos)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--pos);outline-offset:2px}
+button.on{background:var(--pos);color:#fff;border-color:var(--pos)}
+input[type=range]{flex:1 1 140px;accent-color:var(--pos);min-height:40px}
+.pos{font-variant-numeric:tabular-nums;font-size:14px;color:var(--mut);white-space:nowrap}
+.lbl{font-size:13px;color:var(--mut);margin:10px 0 4px}
+.hm{display:grid;gap:2px}
+.hm div{aspect-ratio:1;border-radius:2px;background:var(--soft);position:relative}
+.hm div.pad{background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 3px,var(--line) 3px,var(--line) 5px)}
+.hm div.win{outline:2px solid var(--hi);outline-offset:-1px;z-index:1}
+.hm div.cur{outline:2px solid var(--ink);outline-offset:-1px;z-index:1}
+.hm div.empty{background:transparent;border:1px dashed var(--line)}
+.rowlbl{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px;align-items:center;font-size:12px;color:var(--mut)}
+.math{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;overflow-x:auto;white-space:pre;background:var(--soft);border-radius:8px;padding:10px}
+.math .res{color:var(--pos);font-weight:600}
+.math .neg{color:var(--neg)}
+.note{border-left:3px solid var(--pos);padding:6px 12px;margin:12px 0;background:var(--soft);border-radius:0 8px 8px 0;font-size:15px;max-width:none}
+.vec{display:flex;flex-wrap:wrap;gap:4px;font:13px ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.vec span{padding:3px 6px;border-radius:5px;background:var(--soft);white-space:nowrap}
+.vec span.on{background:var(--pos);color:#fff}
+.bars div{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bars i{display:block;height:16px;border-radius:4px;background:var(--pos)}
+.bars span{font-variant-numeric:tabular-nums;text-align:right}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;font-variant-numeric:tabular-nums}
+th{font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.cols p{font-size:15px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px}
+@media(max-width:860px){.top,.bench{grid-template-columns:minmax(0,1fr)}.ribbon{grid-template-columns:repeat(3,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.ribbon{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:160px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Week 5, convolution by convolution</h1>
+      <p class="lede">The lecture's language-ID pipeline, shrunk until every number fits on screen: a 200-sample clip instead of 80 000, 8 features instead of 768. Step each window by hand and watch the outputs fill in. All values are the real ones from running the code.</p>
+    </div>
+    <div class="terms">
+      <b>kernel</b><span>a short list of learned weights that slides along the input</span>
+      <b>stride</b><span>how far the window jumps each step</span>
+      <b>channel</b><span>one row of the signal; a conv layer turns C<sub>in</sub> rows into C<sub>out</sub> rows</span>
+      <b>output value</b><span>window · kernel (multiply pairwise, add up) + bias</span>
+      <b>ReLU / GELU</b><span>keep positives, squash negatives (ReLU sets them to 0)</span>
+      <b>max-pool 2</b><span>keep the larger of each pair, halving the length</span>
+    </div>
+  </div>
+  <nav class="ribbon" id="ribbon"></nav>
+  <label class="sw"><input type="checkbox" id="scale"> show the lecture's real sizes in the stations</label>
+</div></div>
+
+<section class="band" id="s1"><div class="wrap">
+  <h2>1 · Wav2Vec2's first conv slides over the raw waveform</h2>
+  <p>This is the "1-D kernel on raw audio" you had in mind. It lives <b>inside Wav2Vec2</b>, which is frozen: these weights are never trained in Week 5. Kernel 10, stride 5: each step looks at 10 samples and moves 5. Positions: (200 − 10)/5 + 1 = <b>39</b>. Four kernels give four output rows.</p>
+  <div class="bench">
+    <div class="panel">
+      <div class="fig" id="wavefig"></div>
+      <div class="lbl">output · 4 channels × 39 positions (filled up to the current step)</div>
+      <div id="a1out"></div>
+      <div class="ctl" id="a1ctl"></div>
+    </div>
+    <div class="panel"><div class="lbl">the arithmetic at this step</div><div class="math" id="a1math"></div>
+      <p class="note">Each output is a plain dot product. Wav2Vec2 then applies GELU and a GroupNorm over the whole row, so the stored value differs from the raw sum. That's why the final number is read from the model, not recomputed.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="s2"><div class="wrap">
+  <h2>2 · The second conv mixes all four rows at once</h2>
+  <p>Now the input has 4 channels, so the kernel is a <b>4 × 3 block</b>: one 3-weight kernel per input row. The output is the sum of all 12 products. Stride 2: (39 − 3)/2 + 1 = <b>19</b> positions. The real model repeats this pattern five more times (stride 320 in total, 512 channels).</p>
+  <div class="bench">
+    <div class="panel"><div class="lbl">input · 4 × 39 (yellow = window)</div><div id="a2in"></div>
+      <div class="lbl">output · 4 × 19</div><div id="a2out"></div><div class="ctl" id="a2ctl"></div></div>
+    <div class="panel"><div class="lbl">the arithmetic at this step</div><div class="math" id="a2math"></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="s3"><div class="wrap">
+  <h2>3 · The transformer, then the average that erases time</h2>
+  <p>The 4 × 19 output is transposed to 19 time steps × 4, projected to 8 features, and passed through one transformer layer (12 in the real model). Result: <code>last_hidden_state</code> of shape (1, 19, 8). Then the lecture's line <code>.squeeze().mean(dim=0)</code> averages the 19 rows. <b>Time is gone after this step.</b> Click a column to see its average.</p>
+  <div class="bench">
+    <div class="panel"><div class="lbl">last_hidden_state · 19 time steps (rows) × 8 features (columns)</div><div id="hid"></div>
+      <div class="lbl">pooled feature vector · shape (8,)</div><div class="vec" id="pooled"></div></div>
+    <div class="panel"><div class="lbl">mean of the selected column</div><div class="math" id="poolmath"></div>
+      <p class="note">This 8-number vector is all the trained head ever sees. In the lecture it is 768 numbers per clip, and the whole dataset becomes a 600 × 768 table.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="s4"><div class="wrap">
+  <h2>4 · The trained head's first conv slides over the 8 features, not over time</h2>
+  <p>The lecture reshapes the vector to (1, 1, 8) and runs <code>Conv1d(1→4, kernel 3, padding 1)</code>. Padding adds a 0 at each end (hatched cells), so the length stays 8. Then ReLU sets negatives to 0. Note what the window covers: features 0-1-2, then 1-2-3. Their order has no physical meaning, which is why an MLP does just as well here.</p>
+  <div class="bench">
+    <div class="panel"><div class="lbl">input · padded pooled vector, 1 × 10</div><div id="c1in"></div>
+      <div class="lbl">output after ReLU · 4 × 8</div><div id="c1out"></div><div class="ctl" id="c1ctl"></div></div>
+    <div class="panel"><div class="lbl">the arithmetic at this step</div><div class="math" id="c1math"></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="s5"><div class="wrap">
+  <h2>5 · Pool, conv again, pool again</h2>
+  <p>Max-pool 2 keeps the larger of each pair: 4 × 8 → 4 × 4. Then <code>Conv1d(4→8, kernel 3, padding 1)</code> with a 4 × 3 kernel block per output row, ReLU, and another pool: 8 × 4 → 8 × 2.</p>
+  <div class="bench">
+    <div class="panel"><div class="lbl">after pool 1 · 4 × 4, padded to 4 × 6</div><div id="c2in"></div>
+      <div class="lbl">after conv 2 + ReLU · 8 × 4</div><div id="c2out"></div><div class="ctl" id="c2ctl"></div>
+      <div class="lbl">after pool 2 · 8 × 2 (black box: where the current conv output lands; its row becomes 2 of the 16 flattened values)</div><div id="p2"></div></div>
+    <div class="panel"><div class="lbl">the arithmetic at this step</div><div class="math" id="c2math"></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="s6"><div class="wrap">
+  <h2>6 · Flatten, two linear layers, a decision</h2>
+  <p>Flatten reads the 8 × 2 grid row by row into 16 numbers. That's why <code>fc1</code> needs <b>8 × (8 ÷ 4) = 16</b> inputs, the same formula as the lecture's <b>256 × (768 ÷ 4) = 49 152</b>. fc1 (16 → 8, ReLU) and fc2 (8 → 3) give one score per class, and softmax turns the scores into probabilities.</p>
+  <div class="bench">
+    <div class="panel"><div class="lbl">flattened · 16 values (highlighted: the 2 that came from the selected pool row)</div><div class="vec" id="flat"></div>
+      <div class="lbl">fc1 output after ReLU · 8 values</div><div class="vec" id="fc1"></div>
+      <div class="lbl">softmax over the 3 logits</div><div class="bars" id="probs"></div></div>
+    <div class="panel"><div class="lbl">one fc1 unit, computed</div><div class="math" id="fcmath"></div>
+      <div class="ctl"><select id="fcsel" aria-label="fc1 unit"></select></div></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Scale it back up</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Station</th><th>Mini (this page)</th><th>Lecture</th><th>Rule</th></tr></thead>
+    <tbody id="scaletab"></tbody>
+  </table></div>
+  <div class="cols" style="margin-top:22px">
+    <p><b>Two networks, two CNNs.</b> Stations 1–2 belong to Wav2Vec2: frozen, run once per clip, sliding over audio. Stations 4–5 are the head you train: sliding over 8 (or 768) feature numbers.</p>
+    <p><b>Time disappears at the mean.</b> Before it, (T, hidden), with T depending on clip length. After it, one fixed vector. That fixed size is what lets clips of any length share one classifier.</p>
+    <p><b>About these numbers.</b> The mini Wav2Vec2 has random weights (not pre-trained), and the three classes are 400 Hz, 2 kHz and 5 kHz tones. The head was trained for 300 full-batch steps and scored 18/18 on held-out clips. This clip is class 1 (2 kHz).</p>
+  </div>
+</div></section>
+
+<script>
+{
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const f = (v, d = 3) => (v >= 0 ? ' ' : '') + v.toFixed(d);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const css = getComputedStyle(document.documentElement);
+
+/* colour a value on a diverging scale: blue positive, vermilion negative */
+function tint(v, m) {
+  const a = Math.min(1, Math.abs(v) / (m || 1));
+  const c = v >= 0 ? 'var(--pos)' : 'var(--neg)';
+  return `color-mix(in oklab, ${c} ${Math.round(a * 85 + 5)}%, var(--soft))`;
+}
+const maxAbs = M => Math.max(...M.flat().map(Math.abs)) || 1;
+
+/* heatmap: rows of cells; opts.shown(r,c) false -> empty; opts.win(r,c) -> highlight; opts.cur(r,c); opts.pad(r,c) */
+function heat(el, M, o = {}) {
+  const m = o.max || maxAbs(M), cols = M[0].length;
+  el.innerHTML = M.map((row, r) => `<div class="rowlbl"><span>${esc(o.rl ? o.rl(r) : 'ch ' + r)}</span><div class="hm" style="grid-template-columns:repeat(${cols},minmax(0,1fr));max-width:${cols*(o.cell||38)}px">` +
+    row.map((v, c) => {
+      const shown = o.shown ? o.shown(r, c) : true, pad = o.pad && o.pad(r, c);
+      const cls = [pad ? 'pad' : '', !shown ? 'empty' : '', o.win && o.win(r, c) ? 'win' : '', o.cur && o.cur(r, c) ? 'cur' : ''].join(' ');
+      const bg = shown && !pad ? `background:${tint(v, m)}` : '';
+      return `<div class="${cls}" style="${bg}" title="[${r},${c}] = ${pad ? '0 (padding)' : v.toFixed(4)}" data-r="${r}" data-c="${c}"></div>`;
+    }).join('') + '</div></div>').join('');
+}
+
+/* a stepper: slider + prev/next/play + optional channel select */
+function stepper(el, n, nch, onChange, chLabel = 'output channel') {
+  let t = 0, ch = 0, timer = null;
+  el.innerHTML = `<button aria-label="previous">◀</button><button aria-label="next">▶</button><button class="play">Play</button>
+    <input type="range" min="0" max="${n - 1}" value="0" aria-label="position"><span class="pos"></span>` +
+    (nch > 1 ? `<select aria-label="${chLabel}">${Array.from({length: nch}, (_, i) => `<option value="${i}">${chLabel} ${i}</option>`).join('')}</select>` : '');
+  const [bp, bn, bplay] = el.querySelectorAll('button'), rg = el.querySelector('input'), sel = el.querySelector('select'), ps = el.querySelector('.pos');
+  const go = v => { t = Math.max(0, Math.min(n - 1, v)); rg.value = t; ps.textContent = `position ${t} of ${n - 1}`; onChange(t, ch); };
+  bp.onclick = () => go(t - 1); bn.onclick = () => go(t + 1); rg.oninput = () => go(+rg.value);
+  if (sel) sel.onchange = () => { ch = +sel.value; go(t); };
+  bplay.onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; bplay.textContent = 'Play'; bplay.classList.remove('on'); return; }
+    if (t >= n - 1) go(0);
+    bplay.textContent = 'Pause'; bplay.classList.add('on');
+    timer = setInterval(() => { if (t >= n - 1) { bplay.click(); return; } go(t + 1); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 900 : 380);
+  };
+  go(0);
+}
+
+/* the arithmetic listing for a conv step */
+function listing(terms, bias, raw, post, postName) {
+  let s = terms.map(([lab, x, w]) => `${lab.padEnd(10)}${f(x)} × ${f(w)} = ${f(x * w)}`).join('\n');
+  s += `\n${'─'.repeat(38)}\n`;
+  if (bias !== null) s += `bias${' '.repeat(28)}${f(bias)}\n`;
+  s += `sum (raw output)${' '.repeat(16)}<span class="res">${f(raw)}</span>`;
+  if (post !== undefined) s += `\n${postName.padEnd(32)}<span class="res">${f(post)}</span>`;
+  return s.replace(/(-\d+\.\d+)/g, '<span class="neg">$1</span>');
+}
+
+/* ---------- ribbon ---------- */
+const stations = [
+  ['s1', 'Raw wave', '(1, 200)', '(1, 80 000)', true],
+  ['s2', 'Wav2Vec2 CNN', '(4, 19)', '(512, 249)', true],
+  ['s3', 'Transformer → mean', '(19, 8) → (8,)', '(249, 768) → (768,)', true],
+  ['s4', 'Head conv 1', '(4, 8)', '(128, 768)', false],
+  ['s5', 'Pool, conv 2, pool', '(8, 2)', '(256, 192)', false],
+  ['s6', 'fc1 → fc2', '16 → 8 → 3', '49 152 → 128 → 3', false]];
+function ribbon() {
+  const big = $('scale').checked;
+  $('ribbon').innerHTML = stations.map(([id, n, a, b, fr]) => `<a class="st ${fr ? 'frozen' : ''}" href="#${id}"><b>${n}</b><span>${big ? b : a}</span><br>${fr ? 'frozen' : 'trained'}</a>`).join('');
+}
+$('scale').onchange = ribbon; ribbon();
+
+/* ---------- 1 · waveform conv ---------- */
+const W = D.wave, K1 = D.w2v_k1;
+let a1 = {t: 0, ch: 0};
+function drawWave() {
+  const s = $('wavefig'), w = s.clientWidth, h = s.clientHeight, L = 34, R = 18, T = 18, B = 22;
+  const x = i => L + (i / (W.length - 1)) * (w - L - R), m = Math.max(...W.map(Math.abs));
+  const y = v => T + (1 - (v / m + 1) / 2) * (h - T - B);
+  const s0 = a1.t * 5, x0 = x(s0) - 2, x1 = x(s0 + 9) + 2;
+  const path = W.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  const dots = W.slice(s0, s0 + 10).map((v, j) => `<circle cx="${x(s0 + j)}" cy="${y(v)}" r="3.2" fill="var(--pos)"/>`).join('');
+  const ticks = [0, 50, 100, 150, 199].filter((_, i) => w > 420 || i % 2 === 0).map(i => `<text x="${x(i)}" y="${h - 6}" text-anchor="middle">${i}</text>`).join('');
+  s.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="waveform with the current kernel window">
+    <rect x="${x0}" y="${T}" width="${x1 - x0}" height="${h - T - B}" fill="var(--hi)" opacity=".35" rx="3"/>
+    <line x1="${L}" x2="${w - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>
+    <path d="${path}" fill="none" stroke="var(--ink)" stroke-width="1.3"/>${dots}${ticks}
+    <text x="${(x0 + x1) / 2}" y="${T + 12}" text-anchor="middle" style="fill:var(--ink)">samples ${s0}–${s0 + 9}</text></svg>`;
+}
+function a1render(t, ch) {
+  a1 = {t, ch}; drawWave();
+  heat($('a1out'), D.w2v_c1, {shown: (r, c) => c <= t, cur: (r, c) => r === ch && c === t});
+  const terms = K1[ch].map((w, j) => [`x[${t * 5 + j}]`, W[t * 5 + j], w]);
+  $('a1math').innerHTML = `kernel ${ch}, window starts at sample ${t} × 5 = ${t * 5}\n\n` +
+    listing(terms, null, D.w2v_c1_raw[ch][t], D.w2v_c1[ch][t], 'after GELU + GroupNorm');
+}
+stepper($('a1ctl'), 39, 4, a1render, 'kernel');
+new ResizeObserver(drawWave).observe($('wavefig'));
+
+/* ---------- generic multi-channel conv ---------- */
+function convStage({inEl, outEl, ctl, mathEl, X, Kn, B, stride, out, padded, post, postName, nOut, extra, outCell, inRl}) {
+  const cin = X.length, k = Kn[0][0].length;
+  stepper($(ctl), nOut, Kn.length, (t, ch) => {
+    const s0 = t * stride;
+    heat($(inEl), X, {rl: inRl, win: (r, c) => c >= s0 && c < s0 + k, pad: padded ? (r, c) => c === 0 || c === X[0].length - 1 : null});
+    heat($(outEl), out, {cell: outCell, shown: (r, c) => c <= t, cur: (r, c) => r === ch && c === t});
+    const terms = [];
+    for (let r = 0; r < cin; r++) for (let j = 0; j < k; j++) terms.push([`in${cin > 1 ? r : ''}[${s0 + j}]`, X[r][s0 + j], Kn[ch][r][j]]);
+    const raw = terms.reduce((a, [, x, w]) => a + x * w, 0) + (B ? B[ch] : 0);
+    $(mathEl).innerHTML = `row ${ch} · columns ${s0}–${s0 + k - 1}` + (cin > 1 ? ` · all ${cin} input rows` : '') + '\n\n' +
+      listing(terms, B ? B[ch] : null, raw, post ? post(raw, ch, t) : undefined, postName);
+    if (extra) extra(t, ch);
+  });
+}
+const padRows = M => M.map(r => [0, ...r, 0]);
+const relu = v => Math.max(0, v);
+
+/* 2 · second wav2vec conv (no bias, GELU after) */
+convStage({inEl: 'a2in', outEl: 'a2out', ctl: 'a2ctl', mathEl: 'a2math', X: D.w2v_c1, Kn: D.w2v_k2, B: null, stride: 2,
+  out: D.w2v_c2, nOut: 19, post: (raw, ch, t) => D.w2v_c2[ch][t], postName: 'after GELU'});
+
+/* 3 · hidden + pooling */
+let pc = 0;
+function poolRender() {
+  heat($('hid'), D.hidden, {cell: 26, rl: r => 't ' + r, win: (r, c) => c === pc});
+  $('hid').querySelectorAll('.hm div').forEach(d => d.onclick = () => { pc = +d.dataset.c; poolRender(); });
+  $('pooled').innerHTML = D.pooled.map((v, i) => `<span class="${i === pc ? 'on' : ''}">${f(v)}</span>`).join('');
+  const col = D.hidden.map(r => r[pc]), sum = col.reduce((a, b) => a + b, 0);
+  $('poolmath').innerHTML = `feature ${pc}: 19 values, one per time step\n\n` + col.map((v, i) => `t ${String(i).padStart(2)}  ${f(v)}`).join('\n') +
+    `\n${'─'.repeat(20)}\nsum   ${f(sum)}\n÷ 19  <span class="res">${f(sum / 19)}</span>`;
+}
+poolRender();
+
+/* 4 · head conv 1 over the padded pooled vector */
+convStage({inEl: 'c1in', outEl: 'c1out', ctl: 'c1ctl', mathEl: 'c1math', X: [[0, ...D.pooled, 0]], Kn: D.h_k1.map(k => [k]), B: D.h_b1, stride: 1,
+  out: D.h_c1, nOut: 8, padded: true, post: relu, postName: 'after ReLU', inRl: () => 'x'});
+
+/* 5 · pool 1 -> conv 2 -> pool 2 */
+convStage({inEl: 'c2in', outEl: 'c2out', ctl: 'c2ctl', mathEl: 'c2math', X: padRows(D.h_p1), Kn: D.h_k2, B: D.h_b2, stride: 1,
+  out: D.h_c2, nOut: 4, padded: true, post: relu, postName: 'after ReLU', outCell: 26,
+  extra: (t, ch) => { heat($('p2'), D.h_p2, {cell: 26, cur: (r, c) => r === ch && c === Math.floor(t / 2)}); flatRender(ch); }});
+
+/* 6 · flatten, fc1, fc2 */
+function flatRender(row) {
+  $('flat').innerHTML = D.flat.map((v, i) => `<span class="${Math.floor(i / 2) === row ? 'on' : ''}" title="pool row ${Math.floor(i / 2)}, col ${i % 2}">${f(v)}</span>`).join('');
+}
+$('fcsel').innerHTML = D.fc1.map((_, i) => `<option value="${i}">fc1 unit ${i}</option>`).join('');
+function fcRender() {
+  const u = +$('fcsel').value, w = D.fc1_w[u];
+  $('fc1').innerHTML = D.fc1.map((v, i) => `<span class="${i === u ? 'on' : ''}">${f(v)}</span>`).join('');
+  const terms = D.flat.map((x, i) => [`flat[${i}]`, x, w[i]]);
+  const raw = terms.reduce((a, [, x, ww]) => a + x * ww, 0) + D.fc1_b[u];
+  $('fcmath').innerHTML = listing(terms, D.fc1_b[u], raw, relu(raw), 'after ReLU');
+}
+$('fcsel').onchange = fcRender; fcRender();
+const names = ['class 0 · 400 Hz', 'class 1 · 2 kHz', 'class 2 · 5 kHz'];
+$('probs').innerHTML = D.probs.map((p, i) => `<div><span style="text-align:left">${names[i]}</span><i style="width:${Math.max(1, p * 100)}%;${i === D.label ? '' : 'background:var(--mut)'}"></i><span>${(p * 100).toFixed(1)}%</span></div>`).join('') +
+  `<p style="font-size:14px;color:var(--mut)">logits ${D.logits.map(v => v.toFixed(2)).join(', ')} · true class ${D.label} · predicted ${D.logits.indexOf(Math.max(...D.logits))}</p>`;
+
+/* scale table */
+const rows = [
+  ['Clip', '200 samples', '80 000 samples (5 s)', 'samples = 16 000 × seconds'],
+  ['Wav2Vec2 conv layers', '2, kernels (10, 3), strides (5, 2)', '7, kernels (10,3,3,3,3,2,2), strides (5,2,2,2,2,2,2)', 'each layer: ⌊(L − k)/s⌋ + 1'],
+  ['Frames T', '19', '249', '≈ samples ÷ total stride (10 here, 320 real)'],
+  ['Hidden size', '8', '768', 'pooled vector has this length'],
+  ['Head conv channels', '4 → 8', '128 → 256', 'padding 1, kernel 3 keeps length'],
+  ['fc1 inputs', '8 × 8/4 = 16', '256 × 768/4 = 49 152', 'channels × length after two pools'],
+  ['Trainable head params', '283', '≈ 6.39 M (fc1 alone 6.29 M)', 'in × out × k + out per conv']];
+$('scaletab').innerHTML = rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+}
+</script>
+</body>
+</html>
