@@ -10,6 +10,9 @@ body = r"""
 <h2 id="terms">1. Terms, defined first</h2>
 <dl class="terms">
 <dt>language identification (LID)</dt><dd>Classify an audio clip into one of K languages. One label per clip.</dd>
+<dt>self-supervised learning</dt><dd>Training without human labels: the data supplies its own target (here: hide part of the audio, predict what was hidden).</dd>
+<dt>quantised representation</dt><dd>Each CNN output vector snapped to the nearest entry of a small learned codebook, giving a discrete "speech unit". Used as the target in Wav2Vec2 pre-training.</dd>
+<dt>contrastive loss</dt><dd>"Pick the right one from a line-up": the model must score the true target higher than several distractors.</dd>
 <dt>pre-trained model</dt><dd>A network already trained on a huge dataset for a generic objective. We reuse its weights.</dd>
 <dt>feature extraction (transfer learning sense)</dt><dd>Run the frozen pre-trained model, keep its outputs as features, train only a small model on them.</dd>
 <dt>frozen</dt><dd>Weights are not updated. Achieved with <code>torch.no_grad()</code> at extraction time or <code>requires_grad=False</code>.</dd>
@@ -43,6 +46,13 @@ body = r"""
 <tr><td>Transformer encoder</td><td>12 layers (base) of bidirectional self-attention. Each output frame sees the whole clip.</td><td>(1, 49, 768)</td><td>12 layers, 12 heads; ≈95 M params</td></tr></table>
 <p>Exact T: apply ⌊(L − k)/s⌋ + 1 layer by layer, which simplifies to <b>T = ⌊(N − 400)/320⌋ + 1</b>. For N = 16 000: 48.75 → 48 + 1 = <b>49</b>. The quiz sometimes just says "downsample factor 320" and expects N/320 (3.5 s → 175). Use whatever the question gives you.</p>
 <div class="box trick"><b class="tag">Memory trick</b><b>"3-2-0, 7-6-8, 4-9"</b>: stride 320, hidden 768, 49 frames a second. Say it as a phone number.</div>
+<div class="box trap"><b class="tag">Trap: which "downsampling" number does the question want?</b>Four numbers describe the same CNN, and past papers have asked for each one. Answer with the one the question's own numbers produce.
+<table><tr><th>Question gives you…</th><th>It wants</th><th>Paper</th></tr>
+<tr><td>a 1 s clip, asks for the shape</td><td>exact formula → T = <b>49</b></td><td>2025T3 Q202</td></tr>
+<tr><td>"downsampling factor 320", asks T for 3.5 s</td><td>N / 320 = 56 000 / 320 = <b>175</b></td><td>2025T3 Q213</td></tr>
+<tr><td>16 000 samples → 49 frames, asks the "factor"</td><td>16 000 / 49 = 326.5 → <b>327</b></td><td>2025T2 Q346</td></tr>
+<tr><td>nothing, asks the CNN's stride</td><td>product of strides = <b>320</b></td><td>(concept)</td></tr></table>
+Why 49 and not 50: the first output needs a full 400-sample window before it exists, so 16 000 samples hold ⌊(16 000 − 400)/320⌋ + 1 = 49 windows. The 327 is just 16 000 / 49; it is not a real stride.</div>
 
 <h2 id="pretrain">4. How Wav2Vec2 was pre-trained (and why the quiz cares)</h2>
 <p>Self-supervised, no transcripts. Random spans of the CNN output are <b>masked</b>; the Transformer must pick the true quantised vector for each masked position out of a set of distractors (a <b>contrastive</b> loss). Two consequences the quiz tests (2025T1 Q188):</p>
@@ -60,6 +70,7 @@ inputs = processor(wav_array, sampling_rate=16000, return_tensors="pt", padding=
 with torch.no_grad():                               # no gradients: less memory, faster
     h = model(inputs.input_values).last_hidden_state  # (1, T, 768)
 vec = h.mean(dim=1)                                 # (1, 768)</code></pre>
+<div class="box trap"><b class="tag">Trap: two papers, two answers about the Processor</b>2025T1 Q185 keys <em>"Wav2Vec2Processor only works with speech data, not text labels"</em> (as the reason to use <code>Wav2Vec2CTCTokenizer</code>). 2025T3 Q209 keys <em>"the Processor handles both feature extraction and tokenization"</em>. The second is what the code actually does (the processor wraps a tokenizer and accepts <code>text=</code>). Answer each by its options: if "handles both" is offered, pick it; if the only role-split option is "processor = speech, tokenizer = text", pick that.</div>
 <p><code>torch.no_grad()</code> (2026T1 Q3): a context manager that stops autograd from recording operations. It is the standard way to run inference. <code>model.eval()</code> is a different switch: it changes dropout/batch-norm behaviour but does not stop gradients. Use both at inference.</p>
 
 <h2 id="pool">6. Pooling: variable T → fixed vector</h2>
@@ -112,13 +123,14 @@ for epoch in range(E):
 <tr><td>3.5 s clip, "downsample factor 320" (2025T3 Q213)</td><td>56 000 / 320</td><td><b>175</b> (exact conv arithmetic gives 174; follow the question)</td></tr>
 <tr><td>Batch 64, embedding 1024 → values in (B, D) (2026T2 Q7)</td><td>64 × 1024</td><td><b>65 536</b> (40 languages, 1000 clips are distractors)</td></tr>
 <tr><td>fc1 in_features for 768-d input, lecture head (2026T2 Q15)</td><td>256 × 768/4</td><td><b>49 152</b></td></tr>
-<tr><td>Conv1d(k=5, p=0, s=1) on length 100, then pool 2 (2025T1 Q195)</td><td>100−5+1 = 96; 96/2</td><td>conv (1,128,96), pool (1,128,48)</td></tr>
-<tr><td>What shortens a Conv1d output? (2025T1 Q196)</td><td>L' = (L+2p−k)/s+1</td><td>↑kernel, ↑stride, ↑pool size. ↑padding <em>lengthens</em>.</td></tr>
+<tr><td><code>Conv1d(64→128, k=5, s=1, p=2)</code> on (1, 64, 100), then <code>MaxPool1d(2, 2)</code> (2025T1 Q195)</td><td>(100 + 4 − 5)/1 + 1 = 100; 100/2</td><td>conv <b>(1, 128, 100)</b>, pool <b>(1, 128, 50)</b>. Padding p = (k−1)/2 keeps length.</td></tr>
+<tr><td>What shortens a Conv1d output? (2025T1 Q196, 2025T3 Q208)</td><td>L' = (L+2p−k)/s+1</td><td>↑kernel, ↑stride, ↓padding, ↑pool size. ↑padding <em>lengthens</em>; in_channels changes nothing.</td></tr>
+<tr><td>16 000 samples → 49 frames: "downsampling factor"? (2025T2 Q346)</td><td>16 000 / 49</td><td><b>327</b> (see the trap box in §3)</td></tr>
 <tr><td>Memory for 400 × 25 × 768 float32 (2026T2 Q21)</td><td>count values</td><td><b>7 680 000</b> values (×4 B ≈ 29.3 MB)</td></tr></table>
 
 <h2 id="edge">12. Edge cases</h2>
 <ul><li>Padding a batch of different-length clips changes T for the short ones (padded frames are included in the mean unless you use an attention mask). The lecture avoids this by processing one clip at a time.</li>
-<li><code>wav2vec2-base-960h</code> was fine-tuned on English ASR; its features still work for LID on other languages, but a multilingual checkpoint (XLS-R) would be stronger.</li>
+<li><code>wav2vec2-base-960h</code> was fine-tuned on English ASR; its features still work for LID on other languages, but a multilingual checkpoint (XLS-R: Wav2Vec2 pre-trained on 128 languages) would be stronger.</li>
 <li>Stereo input (2, N) becomes a batch of two: two pooled vectors, one per channel.</li>
 <li>Very long clips: T grows, attention cost grows as T²; chunk to ~20–30 s.</li>
 <li>Class ids must be 0..K−1 for <code>CrossEntropyLoss</code>; label 6 with K = 3 raises an index error.</li></ul>
@@ -130,6 +142,9 @@ for epoch in range(E):
 <div class="q"><span class="src">2025T1 Q188 · 3 marks (MSQ)</span><p>True statements about Wav2Vec2Model / Processor?</p><details><summary>Answer</summary>True: the <b>Processor</b> converts raw audio to normalised, padded input_values; like BERT, Wav2Vec2 applies <b>masked</b> learning. False: the Model does that conversion; both involve deep nets (processor has none); left-to-right like GPT.</details></div>
 <div class="q"><span class="src">2025T3 Q202 · 3 marks</span><p>Hidden state (1, 49, 768) for a 1 s clip: what are 49 and 768?</p><details><summary>Answer</summary>49 = downsampled sequence length (time steps), 768 = hidden feature dimension.</details></div>
 <div class="q"><span class="src">2026T2 Q2 · 3 marks (MSQ)</span><p>Factors that adversely affect LID accuracy?</p><details><summary>Answer</summary>Background noise, very short utterances, code-switching. Not "large balanced training data".</details></div>
+<div class="q"><span class="src">2025T2 Q345 · 4 marks</span><p>Primary function of <code>Wav2Vec2Processor</code> when preparing a 1 s clip for <code>Wav2Vec2Model</code>?</p><details><summary>Answer</summary>Normalise the raw waveform and prepare it in the correct tensor format. Not: contextual hidden states (that is the model), not resampling (you must already be at 16 kHz), not discrete tokens.</details></div>
+<div class="q"><span class="src">2025T2 Q347 · 5 marks (MSQ)</span><p>About <code>features</code> of shape (1, 49, 768): which are correct?</p><details><summary>Answer</summary>768 = hidden size (feature dim per time step); last_hidden_state = CNN features passed through the Transformer encoder; mean over dim=1 gives one fixed vector. False: "49 is fixed for any input length" (T grows with duration); "probability distribution over a vocabulary" (no vocab head here).</details></div>
+<div class="q"><span class="src">2025T1 Q195–196 · 3 + 4 marks</span><p><code>Conv1d(64, 128, kernel_size=5, stride=1, padding=2)</code> then <code>MaxPool1d(2, 2)</code> on (1, 64, 100). Shapes? Which changes shorten the output?</p><details><summary>Answer</summary>conv (1, 128, 100), pool (1, 128, 50). Shorter: bigger kernel, bigger stride, bigger pool. Not bigger padding.</details></div>
 <div class="q"><span class="src">2026T2 Q14–15 · comprehension</span><p>Lecture CNN with input (B, 1, 768): fill the missing layer and give fc1's in_features.</p><details><summary>Answer</summary>Missing layer is the second <code>Conv1d(128, 256, kernel_size=3, padding=1)</code>; in_features = 256 × 192 = <b>49152</b>.</details></div>
 <div class="box nb">Now run <b>M1_language_id_wav2vec2.ipynb</b>. Pay most attention to section 1.3 (the three shapes) and 1.6 (the head's shape table printed live). Then try to write the DataLoader training loop from memory in a blank cell.</div>
 """

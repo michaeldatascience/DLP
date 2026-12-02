@@ -152,7 +152,8 @@ vocab_dict["|"] = vocab_dict.pop(" ")          # make the space visible as '|'
 vocab_dict["[UNK]"] = len(vocab_dict)
 vocab_dict["[PAD]"] = len(vocab_dict)          # [PAD] doubles as the CTC blank
 json.dump(vocab_dict, open("vocab.json", "w"))
-print("vocab size:", len(vocab_dict), "(2026T1 Q15 asks for exactly this number on a given text)")
+print("unique characters (incl. space):", len(vocab_list), "| final vocab size with | [UNK] [PAD]:", len(vocab_dict))
+# 2026T1 Q15 asks for len(vocab_list): unique characters incl. space, BEFORE the two special tokens are added
 print(vocab_dict)
 """),
 code("""
@@ -275,7 +276,7 @@ print("decoded  :", wproc.tokenizer.decode(lab, skip_special_tokens=False))
 print("decoder_start_token_id:", wmodel.config.decoder_start_token_id, "=", wproc.tokenizer.decode([wmodel.config.decoder_start_token_id]))
 """),
 md("""
-**Teacher forcing** (2026T2 Q12). During *training* the decoder input is the ground-truth token sequence shifted right by one (so it always sees the correct previous tokens), and the loss compares its predictions to the unshifted labels. During *inference* it sees its own previous predictions. Hugging Face does the shift for you when you pass `labels=`.
+**Teacher forcing**. (2026T2 Q12 asks this; its keyed answer is *"the tokens predicted by the decoder up to the previous time step"*, the only option that is a decoder input at all. The precise statement is below.) During *training* the decoder input is the ground-truth token sequence shifted right by one (so it always sees the correct previous tokens), and the loss compares its predictions to the unshifted labels. During *inference* it sees its own previous predictions. Hugging Face does the shift for you when you pass `labels=`.
 """),
 code("""
 from transformers.models.whisper.modeling_whisper import shift_tokens_right

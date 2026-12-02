@@ -43,15 +43,16 @@ summary{cursor:pointer;color:var(--acc);font-family:system-ui,sans-serif;font-si
 .flow span{background:var(--def);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 .flow i{color:var(--muted);font-style:normal}
 footer{max-width:900px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-family:system-ui,sans-serif;font-size:13px}
+@media print{header{background:none;color:#000;padding:0}header p,header a{color:#333!important}nav.toc,.box.nb{display:none}main{padding:0}h2{break-after:avoid}table,.box,.q{break-inside:avoid}}
 @media(max-width:640px){nav.toc ol{columns:1}.pair{grid-template-columns:1fr}dl.terms{grid-template-columns:1fr}}
 """
 
-def render(title, subtitle, body, toc):
+def render(title, subtitle, body, toc, home="../index.html", footer="DLP · Quiz 2 study material · pairs with the module notebook · updated 3 Dec 2026"):
     toc_html = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in toc)
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><style>{CSS}</style></head>
-<body><header><div class="wrap"><h1>{title}</h1><p>{subtitle}</p></div></header>
+<body><header><div class="wrap"><h1>{title}</h1><p>{subtitle} · <a href="{home}" style="color:#c8ccd2">← Q2 index</a></p></div></header>
 <main><nav class="toc"><b>Contents</b><ol>{toc_html}</ol></nav>
 {body}
-</main><footer>DLP · Quiz 2 study material · built 27 Nov 2026 · pairs with the module notebook</footer></body></html>"""
+</main><footer>{footer}</footer></body></html>"""

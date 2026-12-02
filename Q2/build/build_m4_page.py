@@ -13,7 +13,7 @@ body = r"""
 <dt>phoneme / phone</dt><dd>The smallest sound unit of a language (English has ~40). "cat" = /k/ /æ/ /t/.</dd>
 <dt>grapheme</dt><dd>A written character. G2P = grapheme-to-phoneme conversion ("AGRICULTURE → AE G R IH K AH L CH ER").</dd>
 <dt>lexicon / LTS</dt><dd>Pronunciation dictionary / letter-to-sound rules: the classic G2P module.</dd>
-<dt>frame</dt><dd>One 10 ms step of the acoustic representation (160 samples at 16 kHz).</dd>
+<dt>frame</dt><dd>One step of the acoustic representation. The slides use 10 ms (160 samples at 16 kHz). SpeechT5 and its HiFi-GAN use a 16 ms hop (256 samples at 16 kHz). Same idea, different hop: always use the hop the question gives.</dd>
 <dt>acoustic model (TTS sense)</dt><dd>The network that maps text/phonemes to acoustic features (usually a mel spectrogram).</dd>
 <dt>mel spectrogram</dt><dd>80 log-mel energies per frame. The intermediate representation of almost all neural TTS. See Module 0.</dd>
 <dt>vocoder</dt><dd>The component that turns acoustic features (mel spectrogram) into a waveform. Classic: Griffin-Lim, WORLD. Neural: WaveNet, WaveGlow, HiFi-GAN, MelGAN.</dd>
@@ -32,7 +32,7 @@ body = r"""
 
 <h2 id="problem">2. The TTS problem: decompressing</h2>
 <p>The slides' example: 20 phones → 200 frames (10 ms each) → at 16 kHz, 200 × 160 = <b>32 000 samples</b>. The text contains none of the information about how long each sound lasts, how the pitch moves, or what the voice sounds like. A TTS system must supply all of it. That is why every architecture has (a) something that decides <em>durations</em>, (b) something that produces <em>acoustic features</em>, and (c) something that produces the <em>waveform</em>.</p>
-<div class="box analogy"><b class="tag">Analogy</b>Text is sheet music; speech is a recording. The acoustic model is the performer deciding tempo and dynamics (durations, pitch). The vocoder is the instrument that actually makes air move. The speaker embedding chooses which instrument.</div>
+<div class="box analogy"><b class="tag">Analogy</b>Text is a script. The <b>acoustic model</b> is a voice actor who decides timing, pitch and voice colour, and writes it all down as a detailed recording plan (the mel spectrogram). The <b>speaker embedding</b> is the casting note handed to that actor: "sound like this person". The <b>vocoder</b> is the loudspeaker that turns any plan into air pressure; it never sees the casting note. So the voice identity is decided <em>before</em> the vocoder, inside the acoustic model (SpeechT5). That is why <code>speecht5_hifigan</code> works for any speaker and any language (2025T2 Q342).</div>
 
 <h2 id="history">3. Four generations of TTS (slides)</h2>
 <table><tr><th>Generation</th><th>How it works</th><th>Pros</th><th>Cons</th></tr>
@@ -71,6 +71,7 @@ body = r"""
 
 <h2 id="speecht5">9. SpeechT5 and the fine-tuning recipe (lecture notebook)</h2>
 <p><b>SpeechT5</b> (Microsoft): one encoder–decoder Transformer pre-trained on <em>both</em> speech and text (not text-only like BERT; 2025T3 Q210), with modality-specific pre/post-nets so the same core does TTS, ASR, voice conversion. For TTS: text ids + <b>512-d x-vector speaker embedding</b> → log-mel (80 bins), <b>reduction factor 2</b> (decoder predicts 2 frames per step), then HiFi-GAN (separate model) → waveform.</p>
+<div class="box trap"><b class="tag">Errata from the 2 Dec live session</b>Two slips to not carry into the quiz. (1) The speaker embedding goes into <code>SpeechT5ForTextToSpeech</code> (the acoustic model), <b>not</b> into the vocoder: <code>generate_speech(input_ids, speaker_embeddings, vocoder=vocoder)</code> hands the embedding to SpeechT5, which then passes only the mel to HiFi-GAN. (2) The lecture recipe has no phoneme step: <code>SpeechT5Tokenizer</code> is <b>character-level</b> (SentencePiece over characters). Phonemes come up only as an <em>option</em> for languages whose alphabet the tokenizer lacks (2025T1 Q198, 2025T2 Q342).</div>
 <table><tr><th>Step</th><th>Code</th><th>Why</th></tr>
 <tr><td>Data</td><td><code>load_dataset("facebook/voxpopuli", "nl")</code>; <code>cast_column("audio", Audio(sampling_rate=16000))</code></td><td>ASR corpus reused for TTS; model needs 16 kHz.</td></tr>
 <tr><td>Vocab check</td><td>dataset chars − tokenizer vocab → replacement map (à→a …)</td><td>Unknown chars become <code>&lt;unk&gt;</code> and cannot be spoken.</td></tr>
@@ -78,7 +79,7 @@ body = r"""
 <tr><td>Speaker embeddings</td><td><code>EncoderClassifier.from_hparams("speechbrain/spkrec-xvect-voxceleb")</code>; <code>encode_batch</code> → <code>normalize(dim=2)</code> → (512,)</td><td>Trained on English VoxCeleb; works "reasonably" for Dutch; quality of embedding strongly affects output.</td></tr>
 <tr><td>prepare_dataset</td><td><code>processor(text=..., audio_target=array, sampling_rate=16000)</code> → <code>input_ids</code>, <code>labels</code> (frames, 80); add <code>speaker_embeddings</code></td><td>Targets are spectrograms, not token ids (2025T1 Q197: "a combination of text and speaker embeddings").</td></tr>
 <tr><td>Filter</td><td><code>len(input_ids) &lt; 200</code></td><td>Memory; very long inputs destabilise training.</td></tr>
-<tr><td>Collator</td><td>pad ids and spectrograms; <code>labels.masked_fill(mask.ne(1), -100)</code>; round target length <em>down</em> to a multiple of <code>reduction_factor</code>; stack speaker embeddings</td><td>−100 ignores padded frames; r = 2 means the decoder sees every 2nd frame, so odd lengths are cut (2025T2 Q341, 2026T2 Q5).</td></tr>
+<tr><td>Collator</td><td>pad ids and spectrograms; <code>labels.masked_fill(mask.ne(1), -100)</code>; round target length <em>down</em> to a multiple of <code>reduction_factor</code>; stack speaker embeddings</td><td>−100 ignores padded frames; r = 2 means the decoder sees every 2nd frame, so odd lengths are cut (2025T2 Q341, 2026T2 Q5). The code rounds <em>down</em>; the quiz options say "padded/adjusted to a multiple of r". Both are marked true.</td></tr>
 <tr><td>Model</td><td><code>SpeechT5ForTextToSpeech.from_pretrained("microsoft/speecht5_tts")</code>; <code>config.use_cache=False</code>; <code>generate = partial(generate, use_cache=True)</code></td><td>Cache conflicts with gradient checkpointing in training; wanted at inference.</td></tr>
 <tr><td>Train</td><td><code>Seq2SeqTrainingArguments(batch 8 × accumulation 4, lr 1e-4, warmup 200, max_steps 1000, gradient_checkpointing, fp16, label_names=["labels"], greater_is_better=False)</code>; <code>Seq2SeqTrainer</code></td><td>Loss only (no WER-like metric); hours on a T4.</td></tr>
 <tr><td>Inference</td><td><code>model.generate_speech(input_ids, speaker_embeddings, vocoder=vocoder)</code></td><td>Without <code>vocoder=</code> you get the mel (frames, 80).</td></tr></table>
@@ -104,7 +105,7 @@ body = r"""
 <tr><td>Effective batch: 8 per device × 4 accumulation</td><td>8 × 4</td><td>32</td></tr>
 <tr><td>HiFi-GAN output for 300 mel frames (hop 256)</td><td>300 × 256</td><td>76 800 samples ≈ 4.8 s</td></tr>
 <tr><td>WaveNet receptive field, 10 layers, dilations 1…512, k = 2</td><td>1 + Σ d</td><td>1024 samples = 64 ms</td></tr>
-<tr><td>Total values in 200 speakers × 15 segments × 512-d embeddings (2025T2 Q344)</td><td>3 000 × 512</td><td><b>1 536 000</b> values (× 4 B / 1024² ≈ 5.86 MB: that is 2025T3 Q214's "6 MB"; read whether the question wants values or bytes)</td></tr></table>
+<tr><td>150 speakers × 20 segments × 512-d x-vectors (2025T2 Q344)</td><td>3 000 × 512</td><td><b>1 536 000</b> values. 2025T3 Q214 has 200 × 15 (also 3 000 segments) and asks for MB: × 4 B / 1024² = 5.86 → <b>6</b>. Read whether the question wants values or bytes.</td></tr></table>
 
 <h2 id="edge">13. Edge cases</h2>
 <ul><li>A poor speaker embedding (wrong language, noisy clip, not normalised) is the most common cause of bad SpeechT5 output; try another embedding before retraining.</li>
@@ -121,7 +122,8 @@ body = r"""
 <div class="q"><span class="src">2025T1 Q197 · 2 marks</span><p>Primary input format for fine-tuning SpeechT5?</p><details><summary>Answer</summary>A combination of text and speaker embeddings (targets are log-mel spectrograms).</details></div>
 <div class="q"><span class="src">2025T1 Q198 · 2 marks (MSQ)</span><p>Extra preprocessing for low-resource languages?</p><details><summary>Answer</summary>Phoneme-based tokenisation; speaker embeddings covering multiple dialects. Not upper-casing, not enlarging hidden size.</details></div>
 <div class="q"><span class="src">2026T1 Q5 · 4 marks</span><p>Role of <code>speaker_embeddings</code> in SpeechT5?</p><details><summary>Answer</summary>Define the vocal characteristics (voice identity) of the output.</details></div>
-<div class="q"><span class="src">2025T2 Q341 · 5 marks (MSQ)</span><p>Roles and differences of the ASR and TTS data collators?</p><details><summary>Answer</summary>Both pad per batch and mask padding with −100. ASR: inputs are audio features, labels are token ids. TTS: inputs are token ids, labels are spectrograms (plus speaker embeddings), with target length made a multiple of the reduction factor.</details></div>
+<div class="q"><span class="src">2025T2 Q341 · 5 marks (MSQ)</span><p>Roles and differences of <code>DataCollatorCTCWithPadding</code> (ASR) and <code>TTSDataCollatorWithPadding</code>?</p><details><summary>Answer</summary>True: the CTC collator replaces padded label ids with <b>−100</b>; the TTS collator adjusts target spectrogram length to a <b>multiple of the reduction factor</b>; both <b>dynamically pad</b> inputs to the longest in the batch. False: "TTS does not need −100" (it masks padded spectrogram frames with −100 too); "the CTC collator generates speaker embeddings" (those are made in <code>prepare_dataset</code>, and ASR has none).</details></div>
+<div class="q"><span class="src">2025T2 Q342 · 5 marks (MSQ)</span><p>Fine-tuning SpeechT5 TTS on a new non-English dataset: which are true?</p><details><summary>Answer</summary>True: you do <em>not</em> need an x-vector model trained on the target language (the English one works, as in the Dutch lecture); converting text to phonemes is valid when the tokenizer lacks the alphabet; a speaker embedding is required at inference; <code>speecht5_hifigan</code> is language-agnostic. False: "the model predicts a raw waveform directly" (it predicts a mel; HiFi-GAN makes the waveform).</details></div>
 <div class="box nb">Now run <b>M4_text_to_speech.ipynb</b>. Listen to the voice swaps (4.2), then read the collator cell (4.4) with the lengths printed; that cell is the most-asked TTS code question.</div>
 """
 open("../pages/M4_tts.html","w").write(render("Module 4 · Text-to-Speech","DLP Quiz 2 prep · Week 8 · pairs with M4_text_to_speech.ipynb", body, toc))

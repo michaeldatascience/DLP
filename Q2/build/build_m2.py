@@ -211,7 +211,7 @@ print("speaker-confusion time error:", round(time_error(segments, lab), 3))
 md("""
 ## 2.8 Failure experiment: segments that are too short
 
-The most-asked diarization question (2025T1 Q189, 2025T2 Q339): *"one speaker's turns get split into several different labels, but the transcript is correct"*. Cause: **segments too short → unreliable embeddings → clustering scatters them**. Watch purity collapse as the window shrinks.
+The most-asked diarization question: *"one speaker's turns get split into several different labels, but the transcript is correct"*. The root cause is always the same: **that speaker's embeddings landed far apart**, so clustering put them in different groups. Two ways it happens, both keyed in past papers: **segments too short** → noisy embeddings (2025T1 Q189), or **the voice itself changed a lot** (pitch/tone) → very different x-vectors (2025T2 Q339). This cell shows the first one: watch purity collapse as the window shrinks.
 """),
 code("""
 for w in [2.0, 1.0, 0.5, 0.25]:

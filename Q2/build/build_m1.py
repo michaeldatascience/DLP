@@ -72,7 +72,7 @@ md("""
 
 Follow one clip through. Three shapes to memorise:
 
-1. **Processor out**: `(1, N)` — same length as the waveform. No downsampling. (2025T1 Q181)
+1. **Processor out**: `(1, N)` — same length as the waveform. No downsampling. (2025T1 Q181: 12 000 samples in → (1, 12000) out)
 2. **Model out**: `(1, T, 768)` with `T = ⌊(N − 400)/320⌋ + 1` ≈ N/320 → 1 s = 16 000 samples → **49** frames. (2025T3 Q202)
 3. **Mean-pooled**: `(768,)` — one fixed-length vector for the whole clip, whatever its duration. This is what a classifier needs. (2026T1 Q2, 2026T2 Q9)
 """),

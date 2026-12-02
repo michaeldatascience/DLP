@@ -21,7 +21,7 @@ Earlier single-topic pages (Spine, Transformer Anatomy, Three Architectures, Mem
 
 ## Quiz 2 — speech module (weeks 5–8)
 
-Audio foundations, language identification, diarization, ASR (CTC + Whisper), TTS: five explainer pages with past-paper questions and five Colab notebooks. Before starting, Parts 5.6 (seq2seq) and 7 (audio basics) of the weeks 1–4 toolkit notebook are a good warm-up. **→ [Open the Q2 kit](https://michaeldatascience.github.io/DLP/Q2/)** · [`Q2/README.md`](Q2/README.md)
+Audio foundations, language identification, diarization, ASR (CTC + Whisper), TTS: five explainer pages with past-paper questions and five Colab notebooks. Before starting, Parts 5.6 (seq2seq) and 7 (audio basics) of the weeks 1–4 toolkit notebook are a good warm-up. **→ [Open the Q2 kit](https://michaeldatascience.github.io/DLP/Q2/)** · [Past-paper practice & mock](https://michaeldatascience.github.io/DLP/Q2/mock.html) · [Q2 cheatsheet](https://michaeldatascience.github.io/DLP/Q2/cheatsheet.html) · [`Q2/README.md`](Q2/README.md)
 
 ## Two errors found in the course material
 

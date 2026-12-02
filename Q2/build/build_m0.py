@@ -164,7 +164,7 @@ md("""
 | Whisper | log-mel, 80 mels, padded/cut to 30 s | `WhisperFeatureExtractor` | `input_features` **(1, 80, 3000)** |
 | SpeechT5 (TTS) | text ids in; log-mel **target** out (80 mels) | `SpeechT5Processor` | labels **(frames, 80)** |
 
-Past paper 2025T1 Q181: `Wav2Vec2Processor(1 s audio, return_tensors="pt").input_values.shape` → **(1, 16000)**. The processor does **no** downsampling; the 320× happens inside the model's CNN. Verify below with the real feature extractors (small downloads, no model weights).
+Past paper 2025T1 Q181 passes `torch.randn(12000)` with `sampling_rate=16000` and asks for `input_values.shape` → **(1, 12000)**: the processor keeps the length it is given (the 16000 in the call is the *rate*, not the length). It does **no** downsampling; the 320× happens inside the model's CNN. Verify below with the real feature extractors (small downloads, no model weights).
 """),
 code("""
 from transformers import Wav2Vec2FeatureExtractor, WhisperFeatureExtractor

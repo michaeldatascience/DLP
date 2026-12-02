@@ -5,7 +5,7 @@ toc = [("terms","Terms, defined first"),("task","The task and the pipeline"),("s
        ("pairs","Confusable pairs"),("num","Numericals (worked)"),("edge","Edge cases"),("quiz","Past-paper questions")]
 
 body = r"""
-<p class="lead">Diarization answers "who spoke when?" without knowing who the speakers are or how many there are. It is an <em>unsupervised</em> problem solved with a <em>supervised</em> ingredient: a speaker-embedding network that was trained to tell voices apart. The rest is distances and clustering, which is why old-fashioned machine learning (cosine similarity, agglomerative clustering, dendrograms) shows up in the quiz.</p>
+<p class="lead">Diarization answers "who spoke when?" without knowing who the speakers are. (In general you may not know how many there are either; in this course the number of speakers is <b>given</b>, e.g. <code>n_clusters=2</code>.) It is an <em>unsupervised</em> problem solved with a <em>supervised</em> ingredient: a speaker-embedding network that was trained to tell voices apart. The rest is distances and clustering, which is why old-fashioned machine learning (cosine similarity, agglomerative clustering, dendrograms) shows up in the quiz.</p>
 
 <h2 id="terms">1. Terms, defined first</h2>
 <dl class="terms">
@@ -60,7 +60,15 @@ emb = emb.squeeze().cpu().numpy()                    # (192,)</code></pre>
 <tr><td>complete</td><td>max over pairs</td><td>tight, equal-size clusters; sensitive to outliers</td></tr>
 <tr><td>average</td><td>mean over pairs</td><td>balanced; the usual partner of cosine distance</td></tr>
 <tr><td>ward</td><td>increase in total within-cluster variance</td><td>sklearn's <b>default</b>; requires euclidean</td></tr></table>
-<p>"Web linkage" and "hierarchical linkage" are not things (2026T2 Q20). Spectral clustering and k-means are alternatives; k-means needs K and spherical clusters, AHC does not need K if you give a threshold.</p>
+<p>"Web linkage" and "hierarchical linkage" are not things (2026T2 Q20): <em>hierarchical</em> is the name of the whole method, not a linkage.</p>
+<h3>Cosine (the quiz's words) vs ward/euclidean (the lecture's code)</h3>
+<p>2025T3 Q200 keys "compare the <b>cosine distance</b> between embeddings and merge the closest", yet the lecture calls <code>AgglomerativeClustering(n_clusters=2)</code>, which is ward + <b>euclidean</b>. They agree once the embeddings are L2-normalised (length 1): then ‖a − b‖² = 2 − 2·cos(a, b), so "closest in euclidean" and "closest in cosine" pick the same pairs. Voice identity lives in the <em>direction</em> of the vector, not its length, which is why cosine is the natural measure.</p>
+<h3>Other clustering algorithms (live session)</h3>
+<table><tr><th>Algorithm</th><th>Needs K?</th><th>Idea</th><th>When</th></tr>
+<tr><td>Agglomerative (AHC)</td><td>K <em>or</em> a distance threshold</td><td>bottom-up merging; dendrogram</td><td>the lecture's choice</td></tr>
+<tr><td>k-means</td><td>yes</td><td>K centroids; assign each point to the nearest, move centroids, repeat</td><td>K known, roughly round clusters</td></tr>
+<tr><td>DBSCAN</td><td>no (needs <code>eps</code>, <code>min_samples</code>)</td><td>a cluster = a dense region; points in sparse areas get label <b>−1</b> (noise)</td><td>K unknown; also flags odd segments (noise, overlap)</td></tr>
+<tr><td>Spectral</td><td>yes (usually)</td><td>cluster the eigenvectors of the similarity graph</td><td>common in research diarization systems</td></tr></table>
 <pre><code>from sklearn.cluster import AgglomerativeClustering
 labels = AgglomerativeClustering(n_clusters=2).fit_predict(E)                         # lecture: ward + euclidean
 labels = AgglomerativeClustering(n_clusters=2, metric="cosine", linkage="average").fit_predict(E)   # cosine version
@@ -73,12 +81,13 @@ labels = AgglomerativeClustering(n_clusters=None, distance_threshold=0.7, metric
 
 <h2 id="fail">7. Failure modes (the quiz's favourite)</h2>
 <table><tr><th>Symptom</th><th>Most likely cause</th><th>Fix</th></tr>
-<tr><td>One speaker's turn is split into SPEAKER 1 / 3 / 5 while the words are right (2025T2 Q339, 2025T1 Q189)</td><td><b>Segments too short</b> → noisy embeddings → clustering scatters them. Possibly also K set too high.</td><td>Longer segments / merge adjacent short ones; set K correctly or use a threshold; smooth labels over time.</td></tr>
+<tr><td>One speaker's turn is split into SPEAKER 1 / 3 / 5 while the words are right</td><td>That speaker's embeddings landed far apart. Two keyed causes: <b>segments too short</b> → noisy embeddings (2025T1 Q189); <b>voice changed pitch/tone a lot</b> → very different x-vectors (2025T2 Q339). Also possible: K set too high.</td><td>Longer segments / merge adjacent short ones; set K correctly or use a threshold; smooth labels over time.</td></tr>
 <tr><td>Labels flip mid-sentence at odd times</td><td>Whisper timestamps and diarization segments do not line up</td><td>Align on overlap; use word-level timestamps.</td></tr>
 <tr><td>Two speakers merged into one</td><td>Similar voices, K too low, poor-quality or very short audio</td><td>Better embedding model; threshold tuning; longer context.</td></tr>
 <tr><td>A "speaker" that is just silence/music</td><td>No VAD</td><td>Add VAD before embedding.</td></tr>
 <tr><td>Wrong words but right speakers</td><td>ASR problem, not diarization</td><td>Bigger Whisper, language set correctly.</td></tr></table>
-<p>Not a cause: "the transcription model misrecognised words" (text errors do not affect embeddings) and "Whisper assigns labels randomly" (it assigns none).</p>
+<p>Not a cause: "the transcription model misrecognised words" (text errors do not affect embeddings), "Whisper assigns labels randomly" (it assigns none), "low sampling rate confused Whisper" (the text is fine, so Whisper is fine), "too <em>few</em> clusters" (that merges people; it cannot split one person).</p>
+<div class="box trick"><b class="tag">Memory trick</b>Symptom direction tells you the cause direction. <b>One person → many labels</b>: embeddings too spread out (short segments, changing voice) or K too high. <b>Many people → one label</b>: embeddings too close (similar voices) or K too low.</div>
 
 <h2 id="lecture">8. The lecture notebook, line by line</h2>
 <table><tr><th>Cell</th><th>What it does</th></tr>
@@ -101,6 +110,8 @@ labels = AgglomerativeClustering(n_clusters=None, distance_threshold=0.7, metric
 <h2 id="num">10. Numericals (worked)</h2>
 <table><tr><th>Question</th><th>Working</th><th>Answer</th></tr>
 <tr><td>Memory for 200 speakers × 15 segments × 512-d float32 (2025T3 Q214)</td><td>3000 × 512 × 4 B = 6 144 000 B / 1 048 576</td><td>5.86 → <b>6 MB</b></td></tr>
+<tr><td>x-vector (512-d), one per speaker, 100 speakers (2025T1 Q194)</td><td>100 × 512</td><td><b>51 200</b> values</td></tr>
+<tr><td>150 speakers × 20 segments, one 512-d x-vector per segment (2025T2 Q344)</td><td>3 000 × 512</td><td><b>1 536 000</b> values (asked in values, not bytes)</td></tr>
 <tr><td>Embedding matrix for 37 Whisper segments with ECAPA</td><td>rows × dim</td><td>(37, 192)</td></tr>
 <tr><td>Number of merges AHC performs to go from n segments to K clusters</td><td>n − K</td><td>e.g. 37 − 2 = 35</td></tr>
 <tr><td>Pairwise distances computed for n segments</td><td>n(n−1)/2</td><td>37 → 666</td></tr>
@@ -115,9 +126,10 @@ labels = AgglomerativeClustering(n_clusters=None, distance_threshold=0.7, metric
 
 <h2 id="quiz">12. Past-paper questions on this module</h2>
 <div class="q"><span class="src">2025T3 Q200 · 3 marks</span><p>Primary role of agglomerative clustering in an embedding-based pipeline?</p><details><summary>Answer</summary>Compare the (cosine) distance between segment embeddings and iteratively merge the closest until the target number of speakers is reached.</details></div>
-<div class="q"><span class="src">2025T2 Q339 · 3 marks</span><p>One speaker's segments broken into many with different labels; transcript perfect. Most likely cause?</p><details><summary>Answer</summary>Segments too short / fragmented, so the embeddings are unreliable and clustering scatters them (over-segmentation). Not a transcription issue.</details></div>
+<div class="q"><span class="src">2025T2 Q339 · 3 marks</span><p>One speaker's segments broken into many with different labels (SPEAKER 1, 3, 5); transcript perfect. Most likely cause? Options: too few clusters; inaccurate Whisper timestamps; low sampling rate; voice changed pitch/tone a lot.</p><details><summary>Answer</summary>Keyed: <b>the speaker's voice changed pitch and tone significantly, so the embedding model produced very different x-vectors for the same person.</b> Too few clusters would merge people (opposite symptom); the perfect transcript rules out timestamp and sampling-rate problems. ("Segments too short" is the same mechanism but was not an option here; it is the answer in 2025T1 Q189.)</details></div>
 <div class="q"><span class="src">2025T1 Q189 · 3 marks (MSQ)</span><p>Definite causes of speaker labels changing mid-sentence?</p><details><summary>Answer</summary>Segments too short → clustering misclassifies; timestamps from Whisper not aligned with the diarization output. Not: "Whisper assigns random labels", not: misrecognised words.</details></div>
 <div class="q"><span class="src">2025T1 Q191 / 2025T3 Q207 / 2026T1 Q8 / 2026T2 Q3 · MSQ</span><p>Essential components?</p><details><summary>Answer</summary>VAD/segmentation, speaker-embedding extraction (x-vector/ECAPA), similarity/distance computation, clustering (AHC/spectral), alignment and merging. Not: STT (optional), LID, TTS, POS, NER.</details></div>
+<div class="q"><span class="src">2025T1 Q194 · 2025T2 Q344 · 2025T3 Q214</span><p>Embedding counts: 100 speakers × 512; 150 × 20 segments × 512; 200 × 15 × 512 × 4 bytes in MB.</p><details><summary>Answer</summary><b>51 200</b> values; <b>1 536 000</b> values; 6 144 000 B / 1 048 576 = 5.86 → <b>6 MB</b>. Read the unit: values or bytes, MB = 1024².</details></div>
 <div class="q"><span class="src">2026T1 Q9 · 4 marks (MSQ)</span><p>How can Whisper be used inside a diarization pipeline?</p><details><summary>Answer</summary>As the ASR backend for transcription, and to provide timestamps for aligning speaker segments. Not as the clustering algorithm, not as the embedding extractor.</details></div>
 <div class="q"><span class="src">2026T2 Q4 · 3 marks (MSQ)</span><p>Expected input of <code>speechbrain/spkrec-ecapa-voxceleb</code>?</p><details><summary>Answer</summary>Mono, 16 kHz, variable-length input → fixed-size embedding. You do <em>not</em> hand-extract MFCCs.</details></div>
 <div class="q"><span class="src">2026T2 Q20 · 2 marks (MSQ)</span><p>Possible linkages in agglomerative clustering?</p><details><summary>Answer</summary>Ward, single (also complete, average). Not "web", not "hierarchical".</details></div>
