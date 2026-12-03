@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz 2 lecture notes · weeks 5–8, lecture by lecture</title><style>
+:root{--bg:#fbfaf7;--ink:#1f2328;--muted:#5b6470;--line:#e3e0d8;--acc:#1f5f8b;--acc2:#b4532a;--card:#ffffff;--warn:#fff6e5;--ok:#eef7ee;--def:#f1f4f9;--code:#f4f2ed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,"Times New Roman",serif}
+header{background:var(--ink);color:#fff;padding:28px 20px}
+header .wrap{max-width:900px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:28px;font-weight:600}
+header p{margin:0;color:#c8ccd2;font-family:system-ui,sans-serif;font-size:14px}
+main{max-width:900px;margin:0 auto;padding:24px 20px 80px}
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:0 0 28px;font-family:system-ui,sans-serif;font-size:14px}
+nav.toc ol{margin:6px 0 0;padding-left:20px;columns:2}
+nav.toc a{color:var(--acc);text-decoration:none}
+h2{font-size:22px;margin:40px 0 10px;padding-top:12px;border-top:2px solid var(--line);font-weight:600}
+h3{font-size:17px;margin:22px 0 6px;font-weight:600;color:var(--acc)}
+p{margin:8px 0}
+.lead{font-size:17px;color:var(--muted)}
+dl.terms{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;background:var(--def);border-radius:10px;padding:14px 18px;font-size:15px}
+dl.terms dt{font-weight:700;font-family:system-ui,sans-serif;font-size:14px}
+dl.terms dd{margin:0}
+.box{border-left:4px solid var(--acc);background:var(--card);padding:10px 14px;margin:14px 0;border-radius:0 8px 8px 0}
+.box.analogy{border-color:#7a4ea3;background:#f7f3fb}
+.box.trick{border-color:#2e8b57;background:var(--ok)}
+.box.trap{border-color:var(--acc2);background:var(--warn)}
+.box.nb{border-color:#999;background:#f3f3f3;font-family:system-ui,sans-serif;font-size:14px}
+.box b.tag{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;font-family:system-ui,sans-serif}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#efede7}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+code{background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;line-height:1.45}
+pre code{background:none;padding:0}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0}
+.q .src{font-family:system-ui,sans-serif;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--acc);font-family:system-ui,sans-serif;font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.pair>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.pair h4{margin:0 0 6px;font-size:15px;font-family:system-ui,sans-serif}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;text-align:center}
+.diagram svg{max-width:100%;height:auto}
+.flow{font-family:system-ui,sans-serif;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.flow span{background:var(--def);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{color:var(--muted);font-style:normal}
+footer{max-width:900px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-family:system-ui,sans-serif;font-size:13px}
+@media print{header{background:none;color:#000;padding:0}header p,header a{color:#333!important}nav.toc,.box.nb{display:none}main{padding:0}h2{break-after:avoid}table,.box,.q{break-inside:avoid}}
+@media(max-width:640px){nav.toc ol{columns:1}.pair{grid-template-columns:1fr}dl.terms{grid-template-columns:1fr}}
+</style></head>
+<body><header><div class="wrap"><h1>Quiz 2 lecture notes · weeks 5–8, lecture by lecture</h1><p>18 speech lectures: key points, numbers, slips vs the notebooks, and what our pages cover · <a href="../index.html" style="color:#c8ccd2">← Q2 index</a></p></div></header>
+<main><nav class="toc"><b>Contents</b><ol><li><a href="#1-introduction-speech-vs-text-week-5">1. Introduction: speech vs text (week 5)</a></li><li><a href="#2-language-identification-as-pattern-classification-week-5">2. Language identification as pattern classification (week 5)</a></li><li><a href="#3-language-id-colab-walkthrough-week-5">3. Language ID Colab walkthrough (week 5)</a></li><li><a href="#4-speaker-diarization-motivation-and-plan-week-6">4. Speaker diarization: motivation and plan (week 6)</a></li><li><a href="#5-speaker-embeddings-euclidean-vs-cosine-the-segment-pipeline-week-6">5. Speaker embeddings, Euclidean vs cosine, the segment pipeline (week 6)</a></li><li><a href="#6-agglomerative-clustering-step-by-step-week-6">6. Agglomerative clustering, step by step (week 6)</a></li><li><a href="#7-diarization-colab-demo-week-6">7. Diarization Colab demo (week 6)</a></li><li><a href="#8-asr-introduction-handwriting-analogy-phonemes-lexicon-lm-week-7">8. ASR introduction: handwriting analogy, phonemes, lexicon, LM (week 7)</a></li><li><a href="#9-asr-workflow-pre-training-wav2vec2-ctc-fine-tuning-wer-l28-week-7">9. ASR workflow: pre-training, Wav2Vec2, CTC fine-tuning, WER (L28, week 7)</a></li><li><a href="#10-asr-colab-walkthrough-week-7">10. ASR Colab walkthrough (week 7)</a></li><li><a href="#11-recap-of-the-speech-tasks-and-tts-motivation-l30-week-8">11. Recap of the speech tasks and TTS motivation (L30, week 8)</a></li><li><a href="#12-what-tts-must-do-requirements-and-use-cases-l31-week-8">12. What TTS must do: requirements and use cases (L31, week 8)</a></li><li><a href="#13-history-of-tts-l32-week-8">13. History of TTS (L32, week 8)</a></li><li><a href="#14-asr-tts-analogy-phonemes-ethics-l33-week-8">14. ASR ↔ TTS analogy, phonemes, ethics (L33, week 8)</a></li><li><a href="#15-lexicon-asr-recap-tts-pipeline-vocoder-speaker-embedding-l34-week-8">15. Lexicon, ASR recap, TTS pipeline, vocoder, speaker embedding (L34, week 8)</a></li><li><a href="#16-iitm-tts-demo-l35-week-8">16. IITM TTS demo (L35, week 8)</a></li><li><a href="#17-tts-colab-walkthrough-speecht5-on-voxpopuli-dutch-l36-week-8">17. TTS Colab walkthrough: SpeechT5 on VoxPopuli Dutch (L36, week 8)</a></li><li><a href="#18-nltm-demo-and-course-close-l37-week-8">18. NLTM demo and course close (L37, week 8)</a></li><li><a href="#cross-lecture-threads-worth-one-box-each-in-the-notes">Cross-lecture threads worth one box each in the notes</a></li><li><a href="#slips-to-put-in-the-errata-list">Slips to put in the errata list</a></li></ol></nav>
+
+<p>Source: 18 transcripts of the DLP speech lectures (files 1–18, course order), extracted 3 Dec 2026. Each lecture gets its own section. Spoken numbers are checked against the four lecture Colab notebooks in <code>Q2/notebooks/lecture/</code>.</p>
+<p>How each section is laid out:</p>
+<ul>
+<li><strong>Key points</strong>: what was taught, in the lecture's order.</li>
+<li><strong>Specifics</strong>: numbers, examples, names, code settings.</li>
+<li><strong>Lecture vs code / slips</strong>: where the speaker misspoke or the notebook says something different. Trust the notebook and the official keys.</li>
+<li><strong>In our notes?</strong>: whether the current GitHub Q2 pages (F0, M0–M4, cheatsheet, mock) already cover it. <code>missing</code> means a candidate for the update pass.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>File</th>
+<th>Week</th>
+<th>Topic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>c338c70b-1</td>
+<td>5</td>
+<td>Introduction: speech vs text</td>
+</tr>
+<tr>
+<td>2</td>
+<td>f43d2bf0-2</td>
+<td>5</td>
+<td>Language ID as pattern classification</td>
+</tr>
+<tr>
+<td>3</td>
+<td>97c38ff1-3</td>
+<td>5</td>
+<td>Language ID Colab walkthrough</td>
+</tr>
+<tr>
+<td>4</td>
+<td>bacc54a6-4</td>
+<td>6</td>
+<td>Diarization: motivation and the Whisper + SpeechBrain plan</td>
+</tr>
+<tr>
+<td>5</td>
+<td>74bf713e-5</td>
+<td>6</td>
+<td>Speaker embeddings, Euclidean vs cosine, segment pipeline</td>
+</tr>
+<tr>
+<td>6</td>
+<td>3e4f8a6a-6</td>
+<td>6</td>
+<td>Agglomerative clustering, step by step</td>
+</tr>
+<tr>
+<td>7</td>
+<td>a34e30c1-7</td>
+<td>6</td>
+<td>Diarization Colab demo</td>
+</tr>
+<tr>
+<td>8</td>
+<td>d2f6a1cf-8</td>
+<td>7</td>
+<td>ASR introduction: handwriting analogy, phonemes, lexicon, LM</td>
+</tr>
+<tr>
+<td>9</td>
+<td>dddb4b2e-9 (L28)</td>
+<td>7</td>
+<td>ASR workflow: pre-training, Wav2Vec2, CTC fine-tuning, WER</td>
+</tr>
+<tr>
+<td>10</td>
+<td>4a3e67ee-10</td>
+<td>7</td>
+<td>ASR Colab walkthrough</td>
+</tr>
+<tr>
+<td>11</td>
+<td>1c21cdd8-11 (L30)</td>
+<td>8</td>
+<td>Recap of tasks 1–3, TTS motivation</td>
+</tr>
+<tr>
+<td>12</td>
+<td>19abbbc7-12 (L31)</td>
+<td>8</td>
+<td>What TTS must do: requirements and use cases</td>
+</tr>
+<tr>
+<td>13</td>
+<td>61756b2a-13 (L32)</td>
+<td>8</td>
+<td>History of TTS: 1930s → concatenative → HMM → neural</td>
+</tr>
+<tr>
+<td>14</td>
+<td>652f26ae-14 (L33)</td>
+<td>8</td>
+<td>ASR ↔ TTS analogy, phonemes, ethics</td>
+</tr>
+<tr>
+<td>15</td>
+<td>ca6b8385-15 (L34)</td>
+<td>8</td>
+<td>Lexicon, ASR pipeline recap, TTS pipeline, vocoder, speaker embedding</td>
+</tr>
+<tr>
+<td>16</td>
+<td>5a66f650-16 (L35)</td>
+<td>8</td>
+<td>IITM TTS demo (asr.iitm.ac.in)</td>
+</tr>
+<tr>
+<td>17</td>
+<td>40e0d44e-17 (L36)</td>
+<td>8</td>
+<td>TTS Colab walkthrough (SpeechT5, VoxPopuli Dutch)</td>
+</tr>
+<tr>
+<td>18</td>
+<td>0bde4d4a-18 (L37)</td>
+<td>8</td>
+<td>NLTM demo: multilingual TTS and speech-to-speech; course close</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-introduction-speech-vs-text-week-5">1. Introduction: speech vs text (week 5)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li>The speech module is four weeks, one experiment per week. Each experiment shows one way the speech signal is used for a task.</li>
+<li>Speech is a pressure wave (compressions and rarefactions in air). A microphone records it as a <strong>continuous-time signal</strong>. It is hard to "see" what a waveform says, whereas text is visual.</li>
+<li>The purpose of speech is <strong>communication</strong>. One message ("do you want to join for lunch?") can be said in many forms:<ul>
+<li>a full sentence;</li>
+<li>a single word, where <strong>pitch rise</strong> turns "lunch" into a question;</li>
+<li>code-mixed speech ("lunch chalein?", or a Tamil variant).</li>
+</ul>
+</li>
+<li>Speech came first in human evolution. Text came later, so messages could travel long distances (a king's message carried on cloth by a messenger). We speak and listen effortlessly.</li>
+<li><strong>Speech vs music.</strong> Speech has a structure that simple mathematical models capture well. Music is rich in harmonics and hard to model sparsely, and that richness is part of why it is pleasing. The course deals with speech only.</li>
+<li><strong>Handwriting analogy</strong> (reused in weeks 7 and 8):<ul>
+<li>In writing, spaces delimit words. Words are made of alphabets (A–Z for English; Devanagari for Hindi; Tamil has its own script).</li>
+<li>Speech has <strong>phonemes</strong>, the "spoken alphabet". Example: "good" = g + oo + d.</li>
+<li>Languages have about <strong>45–60 phonemes</strong> each. Phonemes are largely <strong>shared across languages</strong>: the sound "a" is similar in English, Hindi and Tamil. This is like Latin-script languages sharing A–Z while German adds umlauts.</li>
+<li>Phonemes → words → sentences. Word order differs by language; that is the grammar, or <strong>language model</strong>.</li>
+</ul>
+</li>
+<li><strong>What speech carries beyond text.</strong> Example: "I am going to Bangalore" spoken vs written. Only the audio tells you:<ul>
+<li>gender;</li>
+<li>age group (child, adult, over 50);</li>
+<li>emotion: insistence or rebellion, as when a child says it against a parent's wishes; text could only add an exclamation mark;</li>
+<li>language;</li>
+<li>health, e.g. a blocked nose or respiratory issues (voice-based COVID screening was used as a first-level check);</li>
+<li><strong>speaker identity</strong>, i.e. voice as a biometric. You recognise a friend on the phone, or the bank clerk you met once.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Specifics</strong>: phoneme count 45–60 per language; the lunch, Bangalore and handwriting examples.</p>
+<p><strong>In our notes?</strong> Partly. M0 has the audio task map. Missing: the "what speech carries beyond text" list, phonemes as the spoken alphabet (45–60, shared across languages), the speech-vs-music point, and the handwriting analogy (it is central to weeks 7–8).</p>
+<hr />
+<h2 id="2-language-identification-as-pattern-classification-week-5">2. Language identification as pattern classification (week 5)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li><strong>Task</strong>: given an audio clip, identify its language. This is spoken language identification (LID).</li>
+<li><strong>Motivation</strong>: IVR menus. "Press 1 for Hindi, 2 for English" cannot scale to India's <strong>22 official languages</strong>; the caller would give up. Asking the caller to "say your language" fails for people who know neither Hindi nor English. With LID, the caller just speaks and is routed to an agent who speaks that language.</li>
+<li>LID is plain <strong>pattern classification</strong>. The analog speech signal goes through analog-to-digital conversion into a sequence of numbers, then a classifier outputs a language label.</li>
+<li><strong>Heights-and-weights analogy</strong> (reused in weeks 6 and 8):<ul>
+<li>Three classes: children, women, men. Points lie along a diagonal because height and weight are correlated.</li>
+<li>Colour-coded points = <strong>labelled data</strong>.</li>
+<li><strong>Template</strong> for each class = the <strong>average (mean vector)</strong> of that class's points.</li>
+<li>Test point (5 ft 6 in, 72 kg): measure its distance to each template and assign the nearest class (man). This is a nearest-centroid classifier.</li>
+<li>Errors are inevitable. A good system reduces them.</li>
+</ul>
+</li>
+<li><strong>Features</strong> must discriminate between the classes. Height and weight do; skin colour or the language a person speaks do not separate man/woman/child.</li>
+<li><strong>Training vs inference</strong> steps:<ul>
+<li>Train on labelled data, minimise error, use backprop if the model is a neural network.</li>
+<li><strong>Validation (held-out) data</strong> checks generalisation during training.</li>
+<li><strong>Test/inference</strong> data is unseen.</li>
+</ul>
+</li>
+<li><strong>Features for speech</strong>: neural representations, analogous to BERT for words. Wav2Vec 2.0 is a big pretrained speech network from Facebook/Meta.<ul>
+<li>It outputs a <strong>sequence of vectors</strong> over time; take the <strong>average over time</strong> to get one vector per clip.</li>
+<li>That vector plus its label is one training example. A second neural network (a CNN classifier) does the classification.</li>
+</ul>
+</li>
+<li>Experiment plan: 50 clips each of English, Spanish and Romanian from Hugging Face (VoxPopuli), giving 150 labelled clips. Indian languages are suggested as an exercise.</li>
+</ul>
+<p><strong>Specifics</strong>: 22 official languages; the 5'6"/72 kg test point; mean-vector templates; train / valid / test.</p>
+<p><strong>In our notes?</strong> M1 covers LID and mean-pooling. Missing: the heights-and-weights nearest-centroid analogy. It is the lecture's mental model for LID, diarization (distance between embeddings) and templates, so it is worth one box.</p>
+<hr />
+<h2 id="3-language-id-colab-walkthrough-week-5">3. Language ID Colab walkthrough (week 5)</h2>
+<p>(The transcript file contains this lecture twice; the content is identical.)</p>
+<p><strong>Key points, in Colab order</strong></p>
+<ol>
+<li>Install <code>transformers</code>, <code>datasets</code>, <code>torch</code>. Aside: transformer encoders (BERT) are for representation learning; decoders (GPT) are autoregressive generators.</li>
+<li><strong>Dataset</strong>: VoxPopuli on Hugging Face.<ul>
+<li>European Parliament speech, dominated by Western languages. English has about <strong>543 hours</strong>; also German, French, Spanish, Polish, Lithuanian and others.</li>
+<li><code>load_dataset("facebook/voxpopuli", "en", split="train", streaming=True)</code>, then <code>.take(50)</code>. The lecturer first said 200, then used 50.</li>
+<li><code>streaming=True</code> means the full dataset is not downloaded. More data gives better accuracy but takes longer.</li>
+<li>The same call is repeated for <code>"es"</code> and <code>"ro"</code>: 50 + 50 + 50 = 150 rows.</li>
+</ul>
+</li>
+<li><strong>Row fields</strong>:<ul>
+<li><code>audio_id</code>;</li>
+<li><code>language</code> (an integer code);</li>
+<li><code>audio</code>: array of samples plus sampling rate <strong>16 kHz</strong>, described as "the standard for speech";</li>
+<li><code>raw_text</code> (the transcript);</li>
+<li><code>normalized_text</code> (no punctuation, no case);</li>
+<li><code>gender</code>, <code>speaker_id</code>;</li>
+<li><code>is_gold_transcript</code> (human-verified);</li>
+<li><code>accent</code> (e.g. neutral American English).</li>
+<li>The transcripts make the same dataset usable for ASR later.</li>
+</ul>
+</li>
+<li><strong>VoxPopuli language codes</strong>: 0 en, 1 de, 2 fr, <strong>3 es</strong>, 4 pl, 5 it, <strong>6 ro</strong>. Row 0 shows 0, row 51 shows 3, row 101 shows 6.</li>
+<li><strong>Shuffle</strong>. If all English came first, then all Spanish, the model would not learn properly.</li>
+<li><strong>Feature extraction</strong> with a Wav2Vec2 processor and model.<ul>
+<li>Takes about 5–7 minutes for 150 clips; even 50 per language is slow.</li>
+<li>Notebook: <code>facebook/wav2vec2-base-960h</code>, <code>last_hidden_state.squeeze().mean(dim=0)</code>, giving one <strong>768-d</strong> vector per clip.</li>
+</ul>
+</li>
+<li><strong>Splits</strong>: <code>test_size=0.2</code> (20% test), then <code>test_size=0.1</code> of the remaining train set for validation.</li>
+<li><strong>Classifier (CNN)</strong>:<ul>
+<li><code>Conv1d(in, 128, k=3, p=1)</code> → ReLU → <code>max_pool1d(2)</code>;</li>
+<li><code>Conv1d(128, 256, k=3, p=1)</code> → ReLU → <code>max_pool1d(2)</code>;</li>
+<li><code>Linear(256 · L/4, 128)</code> → <code>Linear(128, 3)</code> → softmax.</li>
+<li>"In this case it's not an image; it's 1-D, so we use Conv1d."</li>
+</ul>
+</li>
+<li><strong>Relabel</strong>: <code>label_mapping = {6: 0, 0: 1, 3: 2}</code>, so ro → 0, en → 1, es → 2.</li>
+<li><strong>Training</strong>: cross-entropy loss ("y log p"), Adam, <code>lr=0.001</code>, <strong>20 epochs</strong>, validation loss checked each epoch.</li>
+<li><strong>Evaluation</strong>: <strong>chance is 33%</strong> for 3 classes. The run gave <strong>60.83%</strong>, then <strong>63.3%</strong> on test; "not very good but reasonable."</li>
+<li><strong>Exercises he suggests</strong>:<ul>
+<li>more data (200 per language) and more epochs, without overtraining (watch saturation);</li>
+<li>more languages (5 or 10);</li>
+<li>other feature extractors: <strong>HuBERT, WavLM</strong>;</li>
+<li>take features from a <strong>middle layer</strong> instead of the last hidden state;</li>
+<li>Indian languages (50 short Hindi/Tamil/Telugu clips), then test on family members' voices.</li>
+</ul>
+</li>
+</ol>
+<p><strong>Lecture vs code / slips</strong></p>
+<ul>
+<li>He says the classifier's "input will be 256". In the notebook, the 768-d mean vector is fed as a <strong>1-channel sequence of length 768</strong>: <code>CNNModel(input_dim=1)</code> and <code>features.unsqueeze(1)</code>. Conv1 is therefore 1 → 128 channels.</li>
+<li>After two <code>max_pool1d(2)</code> the length is 768/4 = 192, so fc1 in_features = <strong>256 × 768/4 = 49 152</strong>. This is the past-paper number, and it shows the conv slides over the 768 feature dimensions, <strong>not over time</strong>.</li>
+</ul>
+<p><strong>In our notes?</strong> M1 and the cheatsheet have 49 152 and the pipeline. Missing:</p>
+<ul>
+<li>the VoxPopuli code table (0 en … 6 ro) and the remap <code>{6:0, 0:1, 3:2}</code>;</li>
+<li>chance = 33%, results 60.8 / 63.3%;</li>
+<li>the 0.2 then 0.1 splits;</li>
+<li>the exercise list (HuBERT/WavLM, middle layers);</li>
+<li>the row field list;</li>
+<li>the fact that the conv runs over feature dimensions with 1 input channel. This last one is worth a trap box: "the input dimension is 1, not 768".</li>
+</ul>
+<hr />
+<h2 id="4-speaker-diarization-motivation-and-plan-week-6">4. Speaker diarization: motivation and plan (week 6)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li>Analogy: face recognition in vision (photograph the class, take attendance automatically). Speech equivalent: recognise a speaker by voice, i.e. <strong>voice biometrics</strong>.</li>
+<li><strong>Uses of speaker recognition</strong>:<ul>
+<li>Telephone banking: an <em>additional</em> check alongside the PIN, in case someone stole it. Voice is less intrusive than fingerprints.</li>
+<li>Defence: scan large volumes of border-intercept audio for a known suspect's voice and flag it.</li>
+<li>Find every clip where the Prime Minister spoke on a topic; combine with <strong>keyword spotting</strong>.</li>
+<li>Find what the CFO said across 10–20 meetings, for stock analysis.</li>
+</ul>
+</li>
+<li><strong>Diarization = "who spoke when"</strong>. Example: a meeting with three professors and students.<ul>
+<li>ASR alone gives one unreadable run-on transcript.</li>
+<li>ASR + diarization gives a readable script: "Umesh: Welcome to the class. Student 1: Thank you. Mitesh: We expect you to know deep learning…"</li>
+</ul>
+</li>
+<li>Contrast: <strong>ASR = what was said</strong> (it ignores who and when); <strong>diarization = who spoke when</strong>.</li>
+<li><strong>Hard case</strong>: very short turns such as "haha", "mhm" or a 5-second interjection ("no, wait"). These <strong>disfluencies</strong> are hard to diarize but should still be captured.</li>
+<li><strong>Why ASR matters in India</strong>:<ul>
+<li>Many people cannot read or write, but everyone can speak.</li>
+<li>Speech → text unlocks NLP and LLMs.</li>
+<li>Translation: in Kolkata, speak Kannada, have it turned into Bengali for the auto driver ("I want to go to Howrah Bridge").</li>
+<li>Booking an IRCTC ticket by voice.</li>
+</ul>
+</li>
+<li><strong>ASR is one level below understanding.</strong> "I want to go to the bank" means a river bank or a financial bank depending on context. Speech-to-text gets the words; understanding needs context.</li>
+<li><strong>Plan: a roundabout pipeline</strong>:<ol>
+<li><strong>Whisper</strong> (OpenAI) for speech-to-text with <strong>timestamps</strong>;</li>
+<li>a <strong>speaker embedding extractor</strong> (SpeechBrain's <strong>ECAPA-TDNN</strong>) on each segment;</li>
+<li>clustering gives the diarization.</li>
+</ol>
+</li>
+<li><strong>Whisper facts as stated</strong>:<ul>
+<li>trained on <strong>680 000 hours</strong>;</li>
+<li>"about 540 000 hours" English, mostly American English;</li>
+<li>the remaining ~120 000 hours mostly Chinese, Japanese, Spanish, German and other Western European languages;</li>
+<li>very little Hindi, Tamil or Telugu; Kannada "not even 10 hours";</li>
+<li>so: excellent English, weak Indian languages, because <strong>training data determines performance</strong>.</li>
+</ul>
+</li>
+<li>Whisper output looks like <code>2:03–2:08 "this is a test"</code>, <code>2:08–2:17 "therefore the success depends on your input"</code>. It does <strong>not</strong> say whether the speaker changed.</li>
+<li><strong>Open-source speech toolkits</strong> from academia:<ul>
+<li>"CDI" (Kaldi), attributed to Cambridge and Johns Hopkins;</li>
+<li>ESPnet (Johns Hopkins, then CMU);</li>
+<li><strong>SpeechBrain</strong> (Mila, Yoshua Bengio's lab).</li>
+<li>Aside on deep learning pioneers: Hinton, Bengio, LeCun, and Schmidhuber.</li>
+</ul>
+</li>
+<li>Link back to week 5: there, Wav2Vec2 gave one vector per clip plus a CNN classifier. Here, a speaker embedding gives one vector per segment, and a simple distance-based method is enough.</li>
+</ul>
+<p><strong>Lecture vs code / slips</strong></p>
+<ul>
+<li>The Whisper paper's split is about 438k h English ASR, about 117k h multilingual ASR and about 125k h X→English translation. "540 000 hours English" is the lecturer's approximation. For "how many hours in total", use 680 000.</li>
+<li>Kaldi came out of Johns Hopkins (Povey). HTK is the Cambridge toolkit. The transcript's "CDI" is Kaldi.</li>
+</ul>
+<p><strong>In our notes?</strong> M2 covers the pipeline, ECAPA and the 680k hours. Missing:</p>
+<ul>
+<li>the biometric use cases (banking second factor, border audio, PM/CFO search, keyword spotting);</li>
+<li>the "ASR = what, diarization = who/when" contrast stated this plainly;</li>
+<li>short-turn disfluencies as the hard case;</li>
+<li>the Whisper language skew (English dominant, Kannada under 10 h) and "data determines performance";</li>
+<li>the toolkits (Kaldi, ESPnet, SpeechBrain/Mila).</li>
+</ul>
+<hr />
+<h2 id="5-speaker-embeddings-euclidean-vs-cosine-the-segment-pipeline-week-6">5. Speaker embeddings, Euclidean vs cosine, the segment pipeline (week 6)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li>Speech from one speaker → <strong>ECAPA-TDNN</strong> (SpeechBrain) → <strong>one vector</strong> that identifies that person. It is like face recognition, but with voice. This mirrors last week's Wav2Vec2 feature step.</li>
+<li>Back to heights and weights: each person is a 2-D vector (h, w). Classify by <strong>closeness to reference vectors</strong>.</li>
+<li><strong>Euclidean distance</strong>: for x = (x₁₁, x₂₁) and y = (y₁₁, y₂₁), d = √((x₁₁ − y₁₁)² + (x₂₁ − y₂₁)²). It is the length of the difference vector.</li>
+<li><strong>Angle-based similarity</strong>:<ul>
+<li>Two vectors are similar if the angle between them is small.</li>
+<li>Euclidean distance is <strong>influenced by vector length</strong>: a long and a short vector in the same direction are far apart in Euclidean terms but have zero angle.</li>
+<li>"For speaker identification the angle is often the better measure."</li>
+<li>cos θ = xᵀy / (‖x‖‖y‖), from 12th-standard maths. θ ≈ 0 gives cos ≈ 1.</li>
+</ul>
+</li>
+<li><strong>Comparing speakers</strong>: with S1, S2, S3, compute the three pairwise cosine values. The most similar pair is most likely the same speaker.</li>
+<li><strong>Diarization pipeline</strong>:<ol>
+<li>Whisper segments the recording, e.g. 2:00–2:07 "this is a test", 2:07–2:15 …, 2:25–2:27 "how are you".</li>
+<li>Each segment → speaker embedding E₁, E₂, …</li>
+<li><strong>Assumption</strong>: each segment has only one speaker.</li>
+<li>Segments can differ in duration. The embedding captures <strong>average</strong> speaker characteristics, so it works <strong>irrespective of duration</strong>.</li>
+<li>Decide same or different speaker by cosine similarity, using either a <strong>threshold</strong> or a <strong>known number of speakers</strong>. Estimating the number of speakers is an extra complication; this course assumes it is known.</li>
+</ol>
+</li>
+<li>Running example: a one-hour recording. Whisper gives 7 segments → E₁ … E₇ → <strong>agglomerative clustering</strong>.</li>
+<li>Whisper's text output is <strong>not used</strong> for diarization. Only its segment boundaries are used.</li>
+</ul>
+<p><strong>Lecture vs code / slips</strong></p>
+<ul>
+<li>He calls cos θ the "cosine distance" and says "cos 0 is closer to one, so the cosine becomes a very big number". That number is <strong>cosine similarity</strong>: high means close. Cosine <strong>distance</strong> = 1 − cos θ: low means close.</li>
+<li>He also says "if S1·S2 is smaller than S1·S3 then S1 is closer to S2". That is only true for the <em>distance</em>. For similarity it is the reverse. Keep the two straight: the past papers ask about this.</li>
+</ul>
+<p><strong>In our notes?</strong> M2 has cosine similarity and probably Euclidean. Missing:</p>
+<ul>
+<li>the <strong>length-invariance</strong> reason for preferring cosine, with the long-vs-short vector example;</li>
+<li>the explicit similarity vs distance (1 − cos) trap;</li>
+<li>the one-speaker-per-segment assumption;</li>
+<li>"the embedding averages over the segment, so duration doesn't matter";</li>
+<li>"Whisper text is unused; only its timestamps feed diarization".</li>
+</ul>
+<hr />
+<h2 id="6-agglomerative-clustering-step-by-step-week-6">6. Agglomerative clustering, step by step (week 6)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li><strong>Agglomerative clustering</strong>: start with every item as its own cluster and <strong>keep merging until the desired number of clusters</strong> is reached. Bottom-up.</li>
+<li>Worked example: 7 segments, so at most 7 speakers. Prior knowledge says the recording is an <strong>interview with 2 speakers</strong> (interviewer and interviewee). The task is to find which segments belong to which.</li>
+<li><strong>Steps</strong>:<ol>
+<li>Start with 7 clusters E₁ … E₇ (assume 7 speakers).</li>
+<li>Compute all pairwise distances: E₁–E₂ … E₁–E₇ (6), E₂–E₃ … E₂–E₇, …, E₆–E₇. Distances are <strong>symmetric</strong> (E₁–E₂ = E₂–E₁) and self-pairs are skipped, so there are 7·6/2 = <strong>21 pairs</strong>.</li>
+<li>The closest pair (say E₄ and E₇) is declared the same speaker and <strong>merged</strong> into E₄′. The merged embedding is <strong>recomputed</strong>. Now there are 6 speakers.</li>
+<li>Repeat. Say E₂ and E₃ merge into E₂′: 5 speakers. Merging consecutive segments means the same person kept talking.</li>
+<li>Stop at <strong>2 clusters</strong>.</li>
+</ol>
+</li>
+<li>Output: a timeline such as S1 here, S2 here, S2, S1… Map S1/S2 to real names if known. Combined with the ASR text, this gives <strong>minutes of the meeting</strong> with speaker labels.</li>
+</ul>
+<p><strong>Specifics</strong>: 7 segments, 2 speakers, merges E₄+E₇ then E₂+E₃; stop when the cluster count equals the known speaker count.</p>
+<p><strong>Lecture vs code</strong>: in the lecture notebook, <code>AgglomerativeClustering(n_clusters=num_speakers)</code> with <code>num_speakers = 2</code>. scikit-learn's default is <strong>ward linkage on Euclidean distance</strong>, not cosine. The dendrogram cell also uses <code>linkage(..., method='ward')</code>. So the code clusters by Euclidean/ward even though the lecture explains cosine. He hints at this in lecture 7: "is cosine distance in the agglomerative clustering class?"</p>
+<p><strong>In our notes?</strong> M2 has agglomerative clustering and DBSCAN/k-means. Missing:</p>
+<ul>
+<li>the merge-until-k walk-through with a numbered example (7 → 2);</li>
+<li>the pair count n(n−1)/2 (7 → 21);</li>
+<li>"recompute the embedding after merging";</li>
+<li>the ward/Euclidean vs cosine mismatch.</li>
+</ul>
+<hr />
+<h2 id="7-diarization-colab-demo-week-6">7. Diarization Colab demo (week 6)</h2>
+<p><strong>Key points, in Colab order</strong></p>
+<ol>
+<li>Upload any <strong>English</strong> audio or video; Whisper is "reasonably OK for Hindi" too. Exercise: record a Google Meet or Zoom call with friends and diarize it.</li>
+<li>Install SpeechBrain, Whisper, <strong>pyannote.audio</strong> ("does a VAD kind of thing; don't worry about it"), librosa, torch.</li>
+<li><strong>Format conversion</strong>: models expect WAV, so MP3 → WAV with <strong>ffmpeg</strong>. Notebook: <code>ffmpeg -i in.mp3 -ar 16000 -ac 1 -c:a pcm_s16le out.wav</code>, i.e. 16 kHz, mono, 16-bit PCM.</li>
+<li>Load with librosa at <strong>sr = 16 000</strong>. Whisper <code>transcribe()</code> gives segments with <code>start</code>, <code>end</code>, <code>text</code>. Notebook: <code>whisper.load_model("base")</code>.</li>
+<li>Each segment → ECAPA-TDNN embedding (<code>speechbrain.inference.speaker.EncoderClassifier</code>) → distances → merge until 2 clusters.</li>
+<li><strong>The number of speakers is forced</strong> (<code>num_speakers = 2</code>). For 3 or 4 speakers, change it; a wrong count causes mistakes.</li>
+<li><strong>Output example</strong>:<ul>
+<li>Whisper segments: 0–2.08 s "Let's talk about music", 2.08–3.92 s "How often do you listen to music", …</li>
+<li>Diarized output: <strong>0–4 s Speaker 2</strong>, <strong>4–27 s Speaker 1</strong>, <strong>27–31 s Speaker 2</strong>, <strong>31–54 s Speaker 1</strong>, … up to about 1:58. 3.92 s is displayed rounded to 4.</li>
+<li>Speaker 2 is the <strong>male interviewer</strong>; Speaker 1 is the <strong>female interviewee</strong> (music, India, school, concerts, magazines). Label numbering is arbitrary.</li>
+</ul>
+</li>
+<li>Whisper segments are essentially <strong>subtitles</strong> (Netflix/Prime). Translating them gives foreign-language subtitles. The demo replaces the subtitle text with "Speaker 1/2" overlaid on the video.</li>
+<li>"Very good system because Whisper and ECAPA-TDNN are both strong models."</li>
+<li><strong>Exercises</strong>:<ul>
+<li>other videos, models and languages (IITM has Hindi, Tamil and Telugu ASR and embedding models at asr.iitm.ac.in);</li>
+<li><strong>other clustering methods</strong> besides agglomerative;</li>
+<li><strong>cosine vs Euclidean</strong>: how much worse or better?</li>
+</ul>
+</li>
+<li>Demo of the asr.iitm.ac.in site: speech-to-speech, Kannada "railway station" → Hindi; "built by students like you"; all data and models open source.</li>
+</ol>
+<p><strong>In our notes?</strong> M2 has pyannote and the pipeline; ffmpeg appears in 2 files. Missing:</p>
+<ul>
+<li>the ffmpeg flags (16 kHz, mono, PCM);</li>
+<li><code>whisper.load_model("base")</code>;</li>
+<li>forced <code>num_speakers</code> and what goes wrong with a wrong count;</li>
+<li>the concrete output timeline (0–4 / 4–27 / 27–31 / 31–54) and the 3.92 → 4 rounding;</li>
+<li>the subtitles framing;</li>
+<li>the exercise list.</li>
+</ul>
+<hr />
+<h2 id="8-asr-introduction-handwriting-analogy-phonemes-lexicon-lm-week-7">8. ASR introduction: handwriting analogy, phonemes, lexicon, LM (week 7)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li>Recap: LID (call-centre routing), diarization (who spoke when). Now <strong>ASR = speech-to-text = transcription</strong>: what was said.</li>
+<li><strong>Black box</strong>:<ul>
+<li>microphone → electrical signal → <strong>ADC by sampling and quantization</strong> → sequence of numbers → model → editable text.</li>
+<li>The model can be <strong>statistical (HMM-GMM)</strong> or a <strong>neural network</strong>; this course uses neural networks.</li>
+</ul>
+</li>
+<li>Uses: call centre. Keywords like "balance" or "account" route the call or fully automate it; complaints get flagged.</li>
+<li><strong>One model per language</strong>: an English model outputs English text; Hindi needs a separate model that outputs Devanagari.</li>
+<li><strong>Why ASR is hard</strong>: <strong>variability</strong>. Different speakers sound different, and <em>even the same speaker</em> never produces exactly the same signal twice. The model must be invariant to this.</li>
+<li><strong>Handwriting recognition analogy</strong>:<ul>
+<li>Different people's handwriting of "I am going to Bangalore" looks different, and the same person never writes it identically twice.</li>
+<li>The system finds strokes → classifies each into one of <strong>26 characters</strong> → errors happen (a "g" read as "q", giving "coing").</li>
+<li>A <strong>language model</strong> gives word and sequence probabilities and corrects "coing" → "going" (P(word) and P(word sequence)).</li>
+</ul>
+</li>
+<li><strong>Speech version</strong>:<ul>
+<li>The units are <strong>phonemes</strong>, the spoken counterpart of written characters.</li>
+<li>"and" → phonemes (/a/ /n/ /d/) → <strong>lexicon</strong> maps the phoneme sequence to the written word.</li>
+<li>Example: "I am going" as phonemes. A /g/ misrecognised as /k/ gives "coing", which the <strong>LM</strong> fixes.</li>
+</ul>
+</li>
+<li><strong>Classical pipeline</strong>: speech → phonemes → lexicon → words → LM correction.</li>
+</ul>
+<p><strong>In our notes?</strong> M3 has "phoneme" in places and HMM mentions. Missing:</p>
+<ul>
+<li>the handwriting ↔ speech recognition analogy;</li>
+<li><strong>variability</strong> across and within speakers as <em>the</em> reason ASR is hard;</li>
+<li>ADC = sampling + quantization;</li>
+<li>the classical phoneme → lexicon → LM pipeline with the coing/going example;</li>
+<li>one ASR model per language.</li>
+</ul>
+<hr />
+<h2 id="9-asr-workflow-pre-training-wav2vec2-ctc-fine-tuning-wer-l28-week-7">9. ASR workflow: pre-training, Wav2Vec2, CTC fine-tuning, WER (L28, week 7)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li>The modern recipe has three parts: <strong>deep learning</strong>, <strong>pre-training / foundation models</strong>, and <strong>fine-tuning</strong> for ASR.</li>
+<li><strong>BERT recap (masked language model)</strong>:<ul>
+<li>"The cat walked on the mat": mask "cat" and "mat", predict them from context.</li>
+<li>This is <strong>self-supervised</strong>: the target comes from the input itself, because you know what you masked.</li>
+<li>It gives very good word embeddings for downstream tasks (GLUE, SQuAD, question answering).</li>
+</ul>
+</li>
+<li><strong>Wav2Vec 2.0 = BERT for speech</strong>:<ul>
+<li>Words are discrete; speech is a continuous waveform.</li>
+<li><strong>CNN layers</strong> extract a vector (latent representation) every <strong>20 ms</strong> ("or 40 ms").</li>
+<li>Feed the sequence to a <strong>transformer</strong> (like BERT).</li>
+<li><strong>Mask</strong> some vectors and predict them from the neighbouring context.</li>
+<li>Extra machinery: <strong>quantization</strong> and a <strong>contrastive loss</strong>.</li>
+<li>"Predict" here means a similarity / classification among candidates, using a <strong>similarity metric</strong>: cosine or dot product, "dot product works very well". It is not exact regression of the vector.</li>
+<li>Self-supervised representation learning for speech.</li>
+</ul>
+</li>
+<li><strong>Fine-tuning for ASR</strong>:<ul>
+<li>speech waveform → Wav2Vec2 (pretrained) → features → classification head that predicts <strong>characters</strong> directly through <strong>CTC</strong>, skipping phonemes.</li>
+<li>Train on a <strong>small amount of labelled data</strong> = audio + a human-typed transcription (a supervised pair).</li>
+<li>As with BERT, pre-training makes the downstream task work with very little labelled data.</li>
+</ul>
+</li>
+<li>Demo: asr.iitm.ac.in streaming Hindi ASR; Kannada, Sanskrit ("tvam kim karosi"), Tamil; Kannada → Hindi translation ("book a taxi"). Built from scratch by IITM students.</li>
+<li><strong>WER</strong>:<ul>
+<li><strong>Substitution</strong>: "going" → "coing"; "chorus" → "course" (similar-sounding words).</li>
+<li><strong>Deletion</strong>: "I am going to Bangalore" → "I am going Bangalore" (the word "to" dropped).</li>
+<li><strong>Insertion</strong>: "I am going to to Bangalore" (an extra "to").</li>
+<li><strong>WER = (S + D + I) / N</strong>, as a percentage. It is an error rate, so lower is better.</li>
+</ul>
+</li>
+</ul>
+<p><strong>In our notes?</strong> M3 covers CTC, WER, self-supervision, contrastive and quantization. Missing:</p>
+<ul>
+<li>the explicit <strong>BERT MLM ↔ Wav2Vec2</strong> analogy with the cat/mat example;</li>
+<li>"self-supervised = target derived from input";</li>
+<li><strong>20 ms per vector</strong> stated as the CNN's job;</li>
+<li>"predict = similarity, not regression";</li>
+<li>"pre-training lets fine-tuning work with little labelled data";</li>
+<li>the lecture's own S/D/I examples (going/coing, chorus/course, dropped "to", doubled "to").</li>
+</ul>
+<hr />
+<h2 id="10-asr-colab-walkthrough-week-7">10. ASR Colab walkthrough (week 7)</h2>
+<p><strong>Key points, in Colab order</strong></p>
+<ol>
+<li>Install <code>datasets</code>, <code>transformers</code>, and <strong>jiwer</strong> (WER); notebook uses <code>evaluate.load("wer")</code>. Import <code>Wav2Vec2ForCTC</code>, <code>Wav2Vec2FeatureExtractor</code>, <code>Wav2Vec2CTCTokenizer</code>, <code>Wav2Vec2Processor</code>.</li>
+<li><strong>Dataset</strong>: <code>SPRINGLab/asr-task-data</code> on Hugging Face, from IITM's SPRING lab.<ul>
+<li>A small <strong>Indian English</strong> set cut from technical lectures (e.g. a blockchain lecture).</li>
+<li>Human-typed transcriptions, i.e. supervised pairs.</li>
+<li>The full lab data is much bigger: Indian English releases of about <strong>110 h</strong> and <strong>190 h</strong>.</li>
+</ul>
+</li>
+<li><strong>End-to-end ASR</strong>: output characters directly, with no phonemes or lexicon. So:<ul>
+<li>extract every unique character in the training transcripts into a vocab list;</li>
+<li><code>set()</code> removes duplicates;</li>
+<li>make a dict;</li>
+<li>add <strong><code>[UNK]</code></strong> for characters never seen, so the system "doesn't break down";</li>
+<li>notebook also adds <code>[PAD]</code> and maps space → <code>|</code> as the word delimiter.</li>
+</ul>
+</li>
+<li>Pass training audio through the feature extractor; labels = character ids. <strong>Pad</strong> each batch at the end, because clips differ in length.</li>
+<li><strong>Metric</strong>: WER from S + D + I.</li>
+<li><strong>Split</strong>: <code>test_size=0.1</code> with a fixed seed.</li>
+<li><strong>Model</strong>: <code>facebook/wav2vec2-base</code> (English, mostly American) + CTC loss (<code>ctc_loss_reduction="mean"</code>).</li>
+<li><strong>Freeze the feature encoder</strong> (<code>model.freeze_feature_encoder()</code>): Wav2Vec2 is used as a feature extractor.<ul>
+<li>Reason: with very little data, updating it could move it "in the wrong direction".</li>
+<li>Every fine-tune involves some forgetting; freezing avoids <strong>catastrophic forgetting</strong>.</li>
+<li>Unfreezing helps only when you have enough data.</li>
+</ul>
+</li>
+<li><strong>TrainingArguments</strong> (notebook): <code>per_device_train_batch_size=8</code>, <code>num_train_epochs=7</code> (cut to 2 live), <code>learning_rate=1e-4</code>, <code>warmup_steps=1000</code>, <code>eval_steps=500</code>, <code>save_steps=1000</code>, <code>fp16=True</code>, keep the best model.</li>
+<li><strong>Epochs and patience</strong>: each epoch = forward pass, loss, backprop, small weight update. Stop when nothing improves for 4–5 checks (<strong>early stopping / patience</strong>) or after a fixed epoch count. Don't overtrain.</li>
+<li>Prep processed about <strong>8 000</strong> examples and was slow. With only 2 epochs, WER stays high ("otherwise 100% WER").</li>
+<li><strong>Better pretrained models to try</strong>:<ul>
+<li><strong>XLS-R</strong> (multilingual, accents);</li>
+<li><strong>MMS</strong> (Massively Multilingual Speech, Meta);</li>
+<li><strong>HuBERT</strong>, <strong>data2vec</strong>;</li>
+<li>IITM SPRING lab's own Indian-language Wav2Vec2 (<strong>30 000 hours</strong>), the lab's two pre-training approaches, "best for Indian languages right now".</li>
+</ul>
+</li>
+<li>Exercise: test the trained model on a single recorded clip of your own.</li>
+<li><strong>Motivation close</strong>: speech needs no literacy or keyboard skills (elderly users). A voice IRCTC booking dialogue ("Where do you want to go? Mumbai. From? Chennai…") with the ticket sent by SMS/WhatsApp. Next week: TTS.</li>
+</ol>
+<p><strong>Lecture vs code</strong>: he says "about 25 000 steps of warmup". The notebook has <code>warmup_steps=1000</code>. Use the notebook.</p>
+<p><strong>In our notes?</strong> M3 has freeze_feature_encoder, catastrophic forgetting, warmup, SPRING, MMS, XLS-R. Missing:</p>
+<ul>
+<li>the full vocab-building steps (<code>set</code> → dict → <code>[UNK]</code> → <code>[PAD]</code> → <code>|</code>) as a checklist;</li>
+<li><code>ctc_loss_reduction="mean"</code>;</li>
+<li>the exact TrainingArguments values (8, 7, 1e-4, 1000, 500, 1000, fp16);</li>
+<li>early stopping and patience;</li>
+<li>IITM 110 h / 190 h Indian English and the 30 000 h Indian Wav2Vec2;</li>
+<li>data2vec.</li>
+</ul>
+<hr />
+<h2 id="11-recap-of-the-speech-tasks-and-tts-motivation-l30-week-8">11. Recap of the speech tasks and TTS motivation (L30, week 8)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li>Speech is easier than typing, especially in Indian languages. Most of the internet is in English.</li>
+<li><strong>Multimodal LLMs</strong> = speak to ChatGPT instead of typing. Speech is one mode alongside video, text and images.</li>
+<li><strong>Recap</strong>:<ol>
+<li><strong>LID</strong>: route to the right agent.</li>
+<li><strong>Diarization</strong>: the interviewer/interviewee demo.</li>
+<li><strong>Voice biometrics</strong>, an extension of diarization: identify a person by voice.<ul>
+<li>Scan 10 000 hours of scraped or border audio for a suspect, which humans cannot listen to without tiring and making mistakes.</li>
+<li>In banking it is a <strong>second factor</strong>, "not as reliable as fingerprint".</li>
+</ul>
+</li>
+<li><strong>ASR</strong> is "the first half": speech → text → LLM.</li>
+</ol>
+</li>
+<li><strong>TTS is the second half</strong>: LLM text → speech. Example: "What are fun things to do in Mumbai?" → spoken answer (Victoria Terminus, Gateway of India). More intuitive, especially on mobile.</li>
+<li>Approach as before: limited Colab compute, so use <strong>pretrained models + fine-tune on limited data</strong>. IITM data and code are open at asr.iitm.ac.in.</li>
+</ul>
+<p><strong>In our notes?</strong> Missing: voice biometrics as a separate task (10 000 h search; second factor, less reliable than fingerprint); "ASR first half, TTS second half" around an LLM; the multimodal-LLM framing.</p>
+<hr />
+<h2 id="12-what-tts-must-do-requirements-and-use-cases-l31-week-8">12. What TTS must do: requirements and use cases (L31, week 8)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li><strong>TTS</strong>: input text → output speech signal.</li>
+<li><strong>Requirements</strong>:<ol>
+<li><strong>Intelligibility</strong>.</li>
+<li><strong>Gender choice</strong> (you can tell gender with your eyes closed).</li>
+<li><strong>Style</strong>:<ul>
+<li><strong>neutral / natural</strong>: news broadcaster reading from a teleprompter, no disfluencies;</li>
+<li><strong>conversational / expressive</strong>: carries emotion. "I went to Bombay, saw the Gateway of India, had chaat…" said with positive emotion, not flatly.</li>
+</ul>
+</li>
+<li><strong>Speech-to-speech translation with voice conversion</strong>:<ul>
+<li>Speak Hindi/Tamil/English and the Kolkata auto driver hears Bengali ("how do I go to Howrah Bridge"), ideally <strong>in your own voice</strong>, preserving the source speaker's voice.</li>
+<li>Uses: politicians addressing many languages in their own voice; <strong>dubbing</strong> (Amitabh Bachchan in a Tamil film speaking Tamil in his own voice; Rajinikanth in Hindi).</li>
+</ul>
+</li>
+<li><strong>Accessibility</strong>: screen readers for visually challenged users (reading the screen or browser).</li>
+</ol>
+</li>
+<li><strong>History (overview)</strong>: unit/concatenative synthesis (1980s–90s) → HMM → neural parts (vocoder) → end-to-end. Early systems produced only one person's voice; sounding natural rather than synthetic was very hard.</li>
+</ul>
+<p><strong>In our notes?</strong> M4 mentions voice conversion and "expressive" once. Missing: the requirements list (intelligibility, gender, neutral vs expressive, S2ST with voice conversion, accessibility) and the dubbing example.</p>
+<hr />
+<h2 id="13-history-of-tts-l32-week-8">13. History of TTS (L32, week 8)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li><strong>1930s electrical synthesizer</strong> (played in class). One control is breath, another is vocal-cord vibration; "no phonograph records, only electrical circuits as in telephone practice". It could add <strong>expression</strong>: "She saw me" stressed differently to answer "who saw you?" / "whom did she see?" / "did she see you or hear you?".</li>
+<li>Progress was slow. In the 1990s, voices were still robotic, like science-fiction robots.</li>
+<li><strong>Late 1990s, AT&amp;T: concatenative / unit-selection synthesis</strong>:<ul>
+<li>one female news reader recorded about <strong>2–3 hours</strong> of sentences;</li>
+<li>cut waveforms per word ("she", "saw", "me") and store them separately;</li>
+<li>synthesize by <strong>concatenating</strong> units;</li>
+<li>boundaries cause <strong>discontinuities</strong> ("jerks"), smoothed with engineering tricks;</li>
+<li>very natural, because it is real human voice. Used for <strong>navigation directions</strong> in the 1990s and 2000s.</li>
+<li>Problems: you <strong>cannot anticipate every word</strong>; with <strong>sub-word units</strong> it is hard to cut at the right point.</li>
+</ul>
+</li>
+<li><strong>HMM-based (statistical parametric) synthesis</strong>, popular about <strong>2006/07 → 2012/13</strong>, still used until about <strong>2020</strong>:<ul>
+<li>HMM <strong>states</strong> (like weather states sunny/rainy/cloudy) = <strong>phonemes</strong>;</li>
+<li>each state's sounds modelled by <strong>Gaussian mixtures (GMM)</strong>;</li>
+<li>text → phonemes → generate approximate <strong>mean acoustic vectors</strong> → smooth → speech;</li>
+<li>toolkit: <strong>HTS</strong> (HMM-based speech synthesis).</li>
+</ul>
+</li>
+<li><strong>Neural</strong>: first neural networks replaced <em>parts</em> (e.g. the <strong>vocoder</strong>); today, <strong>end-to-end</strong> systems.</li>
+<li>All of them have a <strong>training phase</strong> (supervised, <strong>paired text + audio</strong>, the network learns the text → audio mapping) and an <strong>inference phase</strong> (new text → new voice).</li>
+</ul>
+<p><strong>Lecture vs sources</strong>: the classic Bell Labs "Voder" demo (Homer Dudley) dates from 1939. "Concatenative" and "unit selection" are the lecture's two names for the same family.</p>
+<p><strong>In our notes?</strong> Missing almost entirely: one hit for "unit selection"; nothing on 1930s synthesis, concatenative, HMM/GMM parametric with dates, HTS, or neural vocoder → end-to-end as a timeline. Good candidates for a short history table and timeline questions.</p>
+<hr />
+<h2 id="14-asr-tts-analogy-phonemes-ethics-l33-week-8">14. ASR ↔ TTS analogy, phonemes, ethics (L33, week 8)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li><strong>Text</strong>: "how are you" handwritten is made of <strong>characters</strong> (A–Z).</li>
+<li><strong>Speech</strong>: the same words as a waveform are made of <strong>phonemes</strong>, the basic units of spoken language. All spoken languages concatenate phonemes.</li>
+<li><strong>Devanagari is close to phonemic</strong>: the way you write it is the way you say it (a, aa, i, ee…).</li>
+<li><strong>Computer phoneme notation</strong> (ARPAbet-style), with a separator between phonemes:<ul>
+<li><strong>iy</strong> = "ee" as in <strong>beat</strong>;</li>
+<li><strong>ih</strong> = "i" as in <strong>bit</strong>.</li>
+</ul>
+</li>
+<li><strong>ASR</strong> = like converting handwriting to editable text (image processing → characters); for speech, audio → editable text.</li>
+<li><strong>TTS = the reverse</strong>: editable text → <strong>phonemes</strong> (the building blocks) → speech.</li>
+<li><strong>Voice choice</strong>: male or female, or a specific person's voice (Amitabh Bachchan, Rajinikanth, the lecturer)?</li>
+<li><strong>Ethics</strong>:<ul>
+<li>cloning a voice enables <strong>deepfakes</strong>;</li>
+<li>don't generate a celebrity's or anyone's voice <strong>without written permission</strong>;</li>
+<li>common practice is to generate an <strong>average voice that is nobody's voice</strong>.</li>
+</ul>
+</li>
+</ul>
+<p><strong>In our notes?</strong> Missing: ARPAbet-style notation (iy/ih, beat/bit); "Devanagari is phonemic"; TTS as text → phonemes → speech; the ethics points (deepfakes, written permission, average voice).</p>
+<hr />
+<h2 id="15-lexicon-asr-recap-tts-pipeline-vocoder-speaker-embedding-l34-week-8">15. Lexicon, ASR recap, TTS pipeline, vocoder, speaker embedding (L34, week 8)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li><strong>Lexicon / dictionary</strong>:<ul>
+<li>a lookup table, <strong>built per language</strong>, from word → phoneme sequence;</li>
+<li>e.g. "arm" → its phonemes (he also shows a Hindi entry);</li>
+<li>TTS uses it to turn text into phonemes, which is grapheme-to-phoneme (G2P) by lookup.</li>
+</ul>
+</li>
+<li><strong>ASR pipeline recap</strong>:<ul>
+<li>audio → small pieces (frames) → <strong>mel filter-bank features</strong>, using signal-processing knowledge that sounds have frequency content;</li>
+<li>→ big neural network → phonemes (ph1, ph2…) → text.</li>
+<li>Or <strong>skip phonemes</strong> and go straight to text with <strong>CTC</strong>.</li>
+</ul>
+</li>
+<li><strong>Parallel with text processing</strong>: computers need numbers, so text is tokenized (characters, <strong>BPE</strong>) into <strong>embeddings</strong>. Audio likewise becomes a sequence of vectors (mel filter-bank).</li>
+<li><strong>TTS = the ASR picture run backwards</strong>:<ol>
+<li>"how are you" → <strong>lexicon</strong> → phonemes;</li>
+<li>phoneme <strong>embeddings</strong> (like word embeddings);</li>
+<li>big neural network;</li>
+<li><strong>mel spectrogram</strong> (mel filter-bank vectors);</li>
+<li><strong>vocoder</strong> (another neural network) → speech samples.</li>
+</ol>
+</li>
+<li><strong>Vocoder</strong>:<ul>
+<li>the mel spectrogram holds all the information; the vocoder turns it into <strong>sample-by-sample</strong> waveform;</li>
+<li>vocoders are <strong>easy to train</strong> and <strong>robust</strong>, not very dependent on speaker or even (to some extent) language.</li>
+</ul>
+</li>
+<li><strong>Speaker embedding</strong> as an extra input to the TTS network, alongside the text:<ul>
+<li>one representative vector per speaker, the same idea as the diarization embeddings;</li>
+<li><strong>change the speaker embedding → different voice</strong> for the same text;</li>
+<li>some systems have only one voice (Alexa in India, a female voice; more voices coming).</li>
+</ul>
+</li>
+<li><strong>Summary</strong>: text → phonemes → neural network → spectral features → vocoder → speech, plus a speaker embedding for a particular voice.</li>
+</ul>
+<p><strong>In our notes?</strong> M4 has the SpeechT5 → HiFi-GAN pipeline and speaker embeddings (fixed 3 Dec: it conditions SpeechT5, not the vocoder). Missing:</p>
+<ul>
+<li>the lexicon / G2P step;</li>
+<li>the ASR-backwards framing;</li>
+<li><strong>why vocoders generalise</strong> (robust, speaker- and language-independent, easy to train);</li>
+<li>"swap the speaker embedding → new voice";</li>
+<li>the Alexa single-voice example.</li>
+</ul>
+<hr />
+<h2 id="16-iitm-tts-demo-l35-week-8">16. IITM TTS demo (L35, week 8)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li>asr.iitm.ac.in → text-to-speech. Choose a language (Hindi) and <strong>male or female</strong> voice, type text, synthesize.</li>
+<li>The demo system is trained on <strong>two speakers only: one male, one female</strong>. The lab server was slow.</li>
+<li>"Properly synthesized and built by students like you."</li>
+</ul>
+<p><strong>In our notes?</strong> Not needed beyond one line (multi-speaker = choose from trained speakers).</p>
+<hr />
+<h2 id="17-tts-colab-walkthrough-speecht5-on-voxpopuli-dutch-l36-week-8">17. TTS Colab walkthrough: SpeechT5 on VoxPopuli Dutch (L36, week 8)</h2>
+<p><strong>Key points, in Colab order</strong></p>
+<ol>
+<li>Uses a <strong>pretrained model</strong> because Colab GPUs are weak. With a reasonably powerful GPU, a good Hindi TTS from scratch takes "a few hours" using IITM's open data and code.</li>
+<li>Install <code>transformers</code>, <code>datasets</code>, <strong>SpeechBrain</strong>. <strong>Disable wandb</strong> (the transcript's "one D B"); notebook: <code>report_to</code>.</li>
+<li><strong>Data: VoxPopuli Dutch (<code>nl</code>)</strong>, "about 11 hours" (he hedged: "few hours I think").<ul>
+<li>VoxPopuli is an <strong>ASR</strong> dataset of ordinary speakers in ordinary conditions. Real TTS data is <strong>studio-quality</strong> (news broadcaster, radio or video jockey).</li>
+<li>So the output will be "decent, not great".</li>
+<li>Took <strong>1/8 of the data</strong> to save time.</li>
+<li>Splits: train and dev ("dev = tune hyperparameters").</li>
+</ul>
+</li>
+<li><strong>Character cleanup</strong>:<ul>
+<li>TTS starts from <strong>characters</strong>. The pretrained model's vocabulary saw plain a, c, e…</li>
+<li>Dutch has accented and umlaut characters; an unseen character makes it "go berserk".</li>
+<li>So they are <strong>mapped to plain a–z</strong> (they sound similar). Notebook <code>replacements</code>: à→a, ç→c, è→e, ë→e, í→i, ï→i, ö→o, ü→u.</li>
+<li>Steps: extract the set of characters in the text, compare with the tokenizer's vocab, replace the odd ones.</li>
+<li>"Text → phonemes is sometimes skipped; you won't see it, it's internal." SpeechT5 is <strong>character-level</strong>.</li>
+</ul>
+</li>
+<li><strong>Audio at 16 kHz.</strong></li>
+<li><strong>Model</strong>: Microsoft <strong>SpeechT5</strong> (<code>microsoft/speecht5_tts</code>; the transcript says "T5"), pretrained by Microsoft. Contrast: IITM's demo systems are trained from scratch on audio + text.</li>
+<li><strong>Speakers</strong>: count sentences per speaker and keep those who spoke enough, so per-speaker voices work. Notebook: keep speakers with <strong>100–400</strong> examples, plotted as a histogram. Spoken: "this will be like 569 or something".</li>
+<li><strong>Speaker embeddings</strong> via SpeechBrain (notebook: <code>speechbrain/spkrec-xvect-voxceleb</code>, x-vectors, L2-normalised). This is "the same idea as the diarization step".</li>
+<li>Plotted a <strong>spectrogram</strong>: a time-frequency plot of how speech evolves. You can see <strong>pitch harmonics</strong> and <strong>formants</strong> ("see the speech course").</li>
+<li>Split <code>test_size=0.1</code>.</li>
+<li><strong>Training config</strong>:<ul>
+<li>notebook: <code>per_device_train_batch_size=8</code>, <code>gradient_accumulation_steps=4</code>, <code>learning_rate=1e-4</code>, <code>warmup_steps=200</code>, <code>max_steps=1000</code>, <code>save_steps=500</code>, <code>eval_steps=500</code>;</li>
+<li>live: max_steps 600 (then 400), save every 200, eval 200;</li>
+<li>about 10–16 minutes; the live run hit an error and was restarted.</li>
+</ul>
+</li>
+<li><strong>Inference</strong>: type text (e.g. "hello …") → speech.<ul>
+<li>Choose the voice by <strong>speaker index</strong> in the test set (notebook <code>dataset["test"][200]</code>; try 10, 11, 12, 15…). <strong>Each index gives a different voice.</strong></li>
+<li>English text also works, roughly, because Dutch and English are close, with a Dutch accent.</li>
+</ul>
+</li>
+<li>The HiFi-GAN vocoder (<code>microsoft/speecht5_hifigan</code>) turns the mel output into a waveform.</li>
+</ol>
+<p><strong>In our notes?</strong> M4 has SpeechT5, VoxPopuli Dutch, x-vectors and the reduction factor. Missing:</p>
+<ul>
+<li>the <strong>character replacement list</strong> and why (unseen characters vs pretrained vocab);</li>
+<li>"ASR data ≠ studio TTS data, so quality is decent, not great";</li>
+<li>the <strong>100–400 utterances per speaker</strong> filter;</li>
+<li>the exact TrainingArguments (8, grad-accum 4, 1e-4, warmup 200, max_steps 1000, 500/500);</li>
+<li>"speaker index → voice";</li>
+<li>the spectrogram showing harmonics and formants;</li>
+<li>the wandb disable.</li>
+</ul>
+<hr />
+<h2 id="18-nltm-demo-and-course-close-l37-week-8">18. NLTM demo and course close (L37, week 8)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li>Demo of the NLTM (National Language Translation Mission) multilingual system:<ul>
+<li>TTS on a <strong>Kannada</strong> newspaper sentence, male voice;</li>
+<li>"any voice, any gender".</li>
+</ul>
+</li>
+<li><strong>Speech-to-speech pipeline</strong>: say "Mera Bharat Mahan" in Hindi → <strong>Hindi ASR</strong> → Hindi text → <strong>MT</strong> Hindi → <strong>Gujarati</strong> text → <strong>Gujarati TTS</strong> → Gujarati speech. "The TTS part is what we're talking about."</li>
+<li>The Colab exercise: change the text or the <strong>dataset example index</strong> (11, 12, 15…) to hear different voices.</li>
+<li>Close: asr.iitm.ac.in has lots of material; the lab plans to put data and models on Hugging Face.</li>
+</ul>
+<p><strong>In our notes?</strong> Missing: the S2ST cascade <strong>ASR → MT → TTS</strong> as a named pipeline with this example. Useful for "which components" questions.</p>
+<hr />
+<h2 id="cross-lecture-threads-worth-one-box-each-in-the-notes">Cross-lecture threads worth one box each in the notes</h2>
+<ol>
+<li><strong>Heights and weights</strong> → mean templates → nearest distance. This one idea runs through LID (lecture 2), diarization (lectures 5–6) and voice biometrics (lecture 11).</li>
+<li><strong>Handwriting ↔ speech</strong>: characters ↔ phonemes, and the language model fixes "coing" in both (lectures 1, 8, 14).</li>
+<li><strong>Pre-train, then fine-tune on a little labelled data</strong>: BERT ↔ Wav2Vec2 for ASR (lecture 9), SpeechT5 for TTS (lecture 17).</li>
+<li><strong>One vector per clip / segment / speaker</strong>: Wav2Vec2 mean-pool for LID, ECAPA for diarization, x-vector for TTS.</li>
+<li><strong>ASR is TTS backwards</strong>: lexicon, embeddings, mel, vocoder (lecture 15). The speech-to-speech cascade is ASR → MT → TTS (lecture 18).</li>
+<li><strong>Data determines performance</strong>:<ul>
+<li>Whisper's English skew;</li>
+<li>VoxPopuli ASR data vs studio TTS data;</li>
+<li>IITM's 30 000 h Indian pre-training;</li>
+<li>"more data, more epochs, don't overtrain".</li>
+</ul>
+</li>
+</ol>
+<h2 id="slips-to-put-in-the-errata-list">Slips to put in the errata list</h2>
+<table>
+<thead>
+<tr>
+<th>Lecture</th>
+<th>Said</th>
+<th>Correct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>Classifier "input will be 256"</td>
+<td><code>input_dim=1</code>: the 768-d mean vector is a 1-channel length-768 sequence, hence fc1 = 256 × 768/4</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Whisper ≈ 540k h English</td>
+<td>Paper: ~438k h English ASR of 680k total; 680k is the safe number</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"CDI" from Cambridge + JHU</td>
+<td>Kaldi (JHU); HTK is Cambridge</td>
+</tr>
+<tr>
+<td>5</td>
+<td>cos θ called "cosine distance"; "smaller means closer"</td>
+<td>cos θ is the <strong>similarity</strong> (high = close); distance = 1 − cos θ</td>
+</tr>
+<tr>
+<td>6–7</td>
+<td>Clustering by cosine</td>
+<td>Notebook <code>AgglomerativeClustering(n_clusters=2)</code> defaults to ward + Euclidean</td>
+</tr>
+<tr>
+<td>10</td>
+<td>"25 000 warmup steps"</td>
+<td>Notebook <code>warmup_steps=1000</code></td>
+</tr>
+<tr>
+<td>17</td>
+<td>"T5 from Microsoft"</td>
+<td><code>microsoft/speecht5_tts</code> (SpeechT5)</td>
+</tr>
+</tbody>
+</table>
+</main><footer>DLP · Quiz 2 study material · pairs with the module notebook · updated 3 Dec 2026</footer></body></html>
