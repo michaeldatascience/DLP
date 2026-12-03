@@ -12,6 +12,7 @@ def a(href, text): return f'<a href="{href}">{text}</a>'
 # each block: (id, clock, title, minutes, why, [steps])  — a step is HTML
 blocks = [
 ("b0", "0:00", "Orientation", 20, "Know the whole map before any detail, so every later section has a place to land.", [
+  a("concepts.html#answer", "Concepts §0 · the answer first") + " (5 min). If sound representation feels abstract, the whole Concepts page replaces M0 §4–8 in block 1.",
   a(P + "M0_audio_foundations.html#tasks", "M0 §3 · the map: audio tasks and their I/O"),
   a("cheatsheet.html#pipes", "Cheatsheet §4 · the four pipelines, one line each"),
   a("cheatsheet.html#nums", "Cheatsheet §1 · numbers to know") + " (skim only; they will make sense by evening)",

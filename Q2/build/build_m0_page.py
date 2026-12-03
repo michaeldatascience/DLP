@@ -5,6 +5,7 @@ toc = [("terms","Terms, defined first"),("idea","The one idea"),("tasks","The ma
        ("pairs","Confusable pairs"),("num","Numericals (worked)"),("edge","Edge cases"),("quiz","Past-paper questions")]
 
 body = r"""
+<div class="box nb"><b class="tag">New to sound?</b>The <a href="../concepts.html">Concepts page</a> builds the same ideas from first principles with live widgets (see the samples, hear tones, watch aliasing, compute a spectrogram, record your voice). Read it first if this page feels abstract.</div>
 <p class="lead">Every speech model in weeks 5–8 starts from the same raw material: a list of numbers sampled from a microphone. This module makes that list, and the few transforms applied to it, completely concrete. Nothing here is a model. It is all plumbing, and the quiz loves plumbing numericals.</p>
 
 <h2 id="terms">1. Terms, defined first</h2>
