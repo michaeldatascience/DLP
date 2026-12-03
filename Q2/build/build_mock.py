@@ -72,12 +72,13 @@ function barHTML(){
   if (mode === "mock") {
     return `<label>Minutes <input id="mins" type="number" value="60" min="5" max="180" style="width:70px"></label>
       <label>Target marks <input id="tm" type="number" value="50" min="10" max="120" style="width:70px"></label>
+      <label>Paper <select id="mp"><option value="">mixed draw</option>${PAPERS.map(p => `<option>${p}</option>`).join("")}</select></label>
       <button id="start">Start a new mock</button>
       <span class="hint">questions are drawn from every week in proportion to the past papers</span>
       <span class="score"><span id="timer"></span></span>`;
   }
   const topicOpts = Object.entries(TOPICS).map(([k,v]) => `<option value="${k}">${v}</option>`).join("");
-  const paperOpts = PAPERS.map(p => `<option>${p}</option>`).join("");
+  const paperOpts = PAPERS.map(p => `<option>${p}</option>`).join("") + PAPERS.map(p => `<option value="!${p}">all except ${p}</option>`).join("");
   return `<label>Week <select id="ft"><option value="">all</option>${topicOpts}</select></label>
     <label>Paper <select id="fp"><option value="">all</option>${paperOpts}</select></label>
     <label>Type <select id="fk"><option value="">all</option><option value="mcq">MCQ</option><option value="msq">MSQ</option><option value="num">Numerical</option></select></label>
@@ -87,7 +88,8 @@ function barHTML(){
 
 function filtered(){
   const t = val("ft"), p = val("fp"), k = val("fk"), w = document.getElementById("fw")?.checked;
-  return Q.filter(q => (!t || q.topic === t) && (!p || q.paper === p) && (!k || q.type === k) && (!w || hist[q.id] === "no"));
+  const paperOk = q => !p || (p[0] === "!" ? q.paper !== p.slice(1) : q.paper === p);
+  return Q.filter(q => (!t || q.topic === t) && paperOk(q) && (!k || q.type === k) && (!w || hist[q.id] === "no"));
 }
 function val(id){ const e = document.getElementById(id); return e ? e.value : ""; }
 
@@ -193,7 +195,8 @@ function drawMock(target){
 function startMock(){
   const mins = +val("mins") || 60, target = +val("tm") || 50;
   submitted = false;
-  const qs = drawMock(target);
+  const one = val("mp");
+  const qs = one ? Q.filter(q => q.paper === one) : drawMock(target);
   renderList(qs, false);
   const list = document.getElementById("list");
   list.insertAdjacentHTML("beforeend", `<div class="actions"><button id="submit" style="background:var(--acc);color:#fff">Submit mock</button></div>`);
