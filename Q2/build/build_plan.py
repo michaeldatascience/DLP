@@ -30,7 +30,8 @@ blocks = [
   a(P + "M1_language_id.html#head", "M1 §7 The CNN head, shape by shape") + " (49 152) → " + a(P + "M1_language_id.html#factors", "§9 What hurts LID"),
   a(LN + "2-language-identification-as-pattern-classification-week-5", "Lecture notes L2") + " (heights-and-weights analogy) and " + a(LN + "3-language-id-colab-walkthrough-week-5", "L3") + " (Colab specifics; the input_dim = 1 slip). 10 min.",
   a(P + "M1_language_id.html#num", "M1 §11 Numericals") + " → " + a(P + "M1_language_id.html#quiz", "§13 Past-paper questions"),
-  "<i>Only if the conv head still feels abstract:</i> " + a(P + "M1b_week5_convolutions_stepped.html", "M1b") + " steps 4–6 (15 min). Skip M1 §8 (that is viva material).",
+  "<i>If C_in / C_out / padding feel shaky:</i> " + a("cnn.html#answer", "CNN page §0") + ", " + a("cnn.html#depth", "§3") + " and " + a("cnn.html#chain", "§5 widget 3") + " (20 min). "
+  + "<i>Only if the conv head still feels abstract:</i> " + a(P + "M1b_week5_convolutions_stepped.html", "M1b") + " steps 4–6 (15 min). Skip M1 §8 (that is viva material).",
   '<b>Practice</b>: Week = <i>W5</i>, Paper = <i>all except 2026T2</i> (14 questions).',
 ]),
 ("br1", "3:00", "Break", 15, "", []),
