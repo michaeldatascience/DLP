@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz 2 speech cheatsheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday exam prep: crisp, dense, friendly, nothing decorative
+   IDEA an engineer's signal-chain patch sheet: speech pipelines as stations, the sheet laid on a green cutting mat
+   PICTURE first screen: the marks-per-topic chart (bars, 5-paper dots, tier); below it the four-week signal chain
+   COLOUR white sheet, ink #0b0b10, signal green #00a862 mat; cobalt marks tier B, burnt orange tier C, red = wrong; night #07130d
+   TYPE Space Grotesk 500/700 for headings and figures, Inter for text, JetBrains Mono for code
+   LAYOUT green band with title, chart sheet and a ruled row of figures; then a 1240px column of cards, notes beside drills above 1100px, stacked below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e3eee7);--mut:light-dark(#545b65,#9cafa4);--line:light-dark(#e0e4e8,#1d3429);--mist:light-dark(#eafaf2,#0c2219);--sheet:light-dark(#ffffff,#0a1a12);--band:light-dark(#00a862,#0b462d);--code:light-dark(#f1f4f6,#0f251a);--A:light-dark(#00874f,#3fd496);--B:light-dark(#2f5bea,#8ea8ff);--C:light-dark(#bf4f1a,#ff9e6a);--bad:light-dark(#cc3226,#ff7d71);--on:light-dark(#ffffff,#07130d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);font-weight:700;text-wrap:balance}
+h2{font-size:clamp(26px,3.3vw,34px);font-weight:700}
+h3{font-size:22px;font-weight:700}
+h4{font-size:17px;font-weight:700;margin:16px 0 6px}
+p{margin:.55em 0}
+a{color:inherit}
+code{font:13.5px/1.5 "JetBrains Mono",ui-monospace,monospace;background:var(--code);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre{background:var(--code);padding:11px 13px;border-radius:10px;overflow-x:auto;margin:.6em 0}
+pre code{font-size:13px;padding:0;background:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mut);font-size:13.5px}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:block;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;font-weight:600;color:var(--mut)}}
+
+/* nav */
+.nav{background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding-block:6px}
+.links{display:flex;gap:2px;overflow-x:auto;flex:1 1 auto}
+.links a{flex:none;text-decoration:none;font-size:14px;font-weight:600;padding:10px 9px;border-radius:8px}
+.links a:hover{background:var(--mist)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);font:600 14px Inter,sans-serif;padding:0 11px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#score{font-size:14px;color:var(--mut);white-space:nowrap}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost[aria-pressed=true]{border-color:var(--bad);color:var(--bad)}
+.btn:focus-visible,.seg button:focus-visible,.links a:focus-visible,.rr:focus-visible{outline:2px solid var(--B);outline-offset:2px}
+@media(min-width:900px){html{scroll-padding-top:112px}.nav{position:sticky;top:0;z-index:20}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body data-mode="both" data-miss="0">
+
+<nav class="nav" aria-label="Sections"><div class="wrap">
+<div class="links">
+<a href="#map">Map</a><a href="#terms">Terms</a><a href="#template">Template</a><a href="#rules">Rules</a><a href="#tierA">Tier A</a><a href="#tierB">Tier B</a><a href="#tierC">Tier C</a><a href="#keys">Keys</a><a href="#recap">Recap</a>
+</div>
+<div class="ctl">
+<div class="seg" role="group" aria-label="View"><button type="button" data-setmode="both" aria-pressed="true">Both</button><button type="button" data-setmode="notes" aria-pressed="false">Notes</button><button type="button" data-setmode="drills" aria-pressed="false">Drills</button></div>
+<button type="button" class="btn ghost" id="misses" aria-pressed="false">Only misses (<span id="misscount">0</span>)</button>
+<span id="score" title="Questions checked · answered right">0/61 done · 0 right</span>
+<button type="button" class="btn ghost" id="resetall">Reset</button>
+</div>
+</div></nav>
+
+<style>
+.hero{background:var(--band);color:light-dark(#0b0b10,#e3eee7);padding-block:clamp(26px,4vw,52px)}
+.lede{font-size:18px;max-width:66ch;margin:.7em 0 1.2em}
+.sheet{background:var(--sheet);color:var(--ink);border-radius:16px;padding:clamp(12px,2.2vw,24px)}
+.rr,.rhd{display:grid;grid-template-columns:minmax(10em,15em) minmax(0,1fr) 2.4em 6.4em 2.6em;gap:6px 14px;align-items:center}
+.rhd{font-size:13px;color:var(--mut);font-weight:600;padding:0 8px 6px}
+.rr{padding:8px;border-bottom:1px solid var(--line);text-decoration:none;border-radius:8px}
+.rr:hover{background:var(--mist)}
+.rt b{font-weight:600;display:block;line-height:1.25}
+.rt small{display:block;color:var(--mut);font-size:13px}
+.bar{height:14px;background:var(--code);border-radius:7px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--A)}
+.rr.B .bar i{background:var(--B)}
+.rr.C .bar i{background:var(--C)}
+.val{font:700 17px "Space Grotesk",sans-serif;text-align:right}
+.dots{display:inline-flex;gap:5px}
+.dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--mut)}
+.dots i.on{background:var(--ink);border-color:var(--ink)}
+.tier{font:700 13px "Space Grotesk",sans-serif;color:var(--on);background:var(--A);border-radius:7px;padding:2px 0;text-align:center}
+.tier.B{background:var(--B)}
+.tier.C{background:var(--C)}
+.under{font-size:14px;color:var(--mut);margin:12px 8px 0}
+.htop{display:grid;gap:8px 40px;align-items:end;margin-bottom:22px}
+.htop .lede{margin-bottom:0}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}
+@media(max-width:560px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.figs div{border-top:2px solid currentColor;padding:8px 0 12px}
+.figs b{display:block;font:700 clamp(26px,3vw,34px)/1.1 "Space Grotesk",sans-serif}
+.figs span{font-size:14.5px;line-height:1.35;display:block}
+@media(min-width:900px){.htop{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.rhd{display:none}.rr{grid-template-columns:minmax(0,1fr) 2.4em}.rr .rt{grid-column:1/-1}.rr .tier{justify-self:end;width:2.6em}}
+</style>
+<header class="hero" id="map"><div class="wrap">
+<div class="htop">
+<div>
+<h1>Quiz 2, speech weeks 5–8: what five papers keep asking</h1>
+<p class="lede">All 81 DLP questions from the 2025 T1–T3 and 2026 T1–T2 papers, counted by topic and merged into 61 drills. Work top to bottom: tier A is pattern-spotting, tier B needs one mental model per topic, tier C is multi-step and goes last. To test yourself cold, switch the view to Drills.</p>
+</div>
+<div class="figs">
+<div><b>81</b><span>past questions in 5 papers</span></div>
+<div><b>250</b><span>marks, 50 per paper</span></div>
+<div><b>3 of 10</b><span>topics in every paper: diarization, TTS, WER</span></div>
+<div><b>66</b><span>marks from “what does X do?” one-liners</span></div>
+<div><b>25 of 25</b><span>MSQs had 2+ right options, never all</span></div>
+<div><b>61</b><span>drills: 56 from past papers, 5 variations</span></div>
+</div>
+</div>
+<div class="sheet">
+<div class="rhd" aria-hidden="true"><span>Topic and where to study it</span><span>Marks across the five papers (of 250)</span><span></span><span>’25 T1–T3, ’26 T1–T2</span><span>Tier</span></div>
+<div class="roi">
+<a class="rr A" href="#a3"><span class="rt"><b>Diarization</b><small>A3 pipeline · C2 debugging</small></span><span class="bar"><i style="width:100%"></i></span><span class="val">39</span><span class="dots" role="img" aria-label="in 5 of 5 papers"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="tier">A</span></a>
+<a class="rr B" href="#b1"><span class="rt"><b>Processors and data API</b><small>B1 library map · C3 vocab code</small></span><span class="bar"><i style="width:89.7%"></i></span><span class="val">35</span><span class="dots" role="img" aria-label="in 4 of 5 papers"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="tier B">B</span></a>
+<a class="rr A" href="#a4"><span class="rt"><b>TTS: vocoder, SpeechT5</b><small>A4 (roles in A1)</small></span><span class="bar"><i style="width:87.2%"></i></span><span class="val">34</span><span class="dots" role="img" aria-label="in 5 of 5 papers"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="tier">A</span></a>
+<a class="rr B" href="#b2"><span class="rt"><b>Wav2Vec2 features and LID</b><small>B2 shapes, frames, pooling</small></span><span class="bar"><i style="width:84.6%"></i></span><span class="val">33</span><span class="dots" role="img" aria-label="in 4 of 5 papers"><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="tier B">B</span></a>
+<a class="rr B" href="#b3"><span class="rt"><b>ASR: CTC and Whisper</b><small>B3</small></span><span class="bar"><i style="width:66.7%"></i></span><span class="val">26</span><span class="dots" role="img" aria-label="in 3 of 5 papers"><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i></span><span class="tier B">B</span></a>
+<a class="rr B" href="#b4"><span class="rt"><b>Training args and collators</b><small>B4</small></span><span class="bar"><i style="width:61.5%"></i></span><span class="val">24</span><span class="dots" role="img" aria-label="in 4 of 5 papers"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i></span><span class="tier B">B</span></a>
+<a class="rr A" href="#a2"><span class="rt"><b>WER</b><small>A2, with an aligner</small></span><span class="bar"><i style="width:41%"></i></span><span class="val">16</span><span class="dots" role="img" aria-label="in 5 of 5 papers"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="tier">A</span></a>
+<a class="rr A" href="#a5"><span class="rt"><b>Embedding and tensor counts</b><small>A5</small></span><span class="bar"><i style="width:41%"></i></span><span class="val">16</span><span class="dots" role="img" aria-label="in 4 of 5 papers"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i></span><span class="tier">A</span></a>
+<a class="rr C" href="#c1"><span class="rt"><b>CNN shape chains</b><small>C1, multi-step</small></span><span class="bar"><i style="width:41%"></i></span><span class="val">16</span><span class="dots" role="img" aria-label="in 3 of 5 papers"><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i></span><span class="tier C">C</span></a>
+<a class="rr A" href="#a6"><span class="rt"><b>Samples and seconds</b><small>A6</small></span><span class="bar"><i style="width:28.2%"></i></span><span class="val">11</span><span class="dots" role="img" aria-label="in 4 of 5 papers"><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="tier">A</span></a>
+</div>
+<p class="under">Across all rows: 22 one-line “what does X do?” MCQs worth 66 marks. Card A1 is built to kill them. Filled dots = the topic appeared in that paper.</p>
+</div>
+</div></header>
+
+<style>
+.sec{padding-block:clamp(26px,3.5vw,46px)}
+.lead{max-width:72ch}
+details.gl>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+details.gl>summary::-webkit-details-marker{display:none}
+details.gl>summary::after{content:"Hide";font-size:14px;font-weight:600;color:var(--mut);margin-left:auto}
+details.gl:not([open])>summary::after{content:"Show"}
+.glg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21em),1fr));gap:6px 30px;margin-top:14px}
+.glg h4{color:var(--mut);font-size:15px;margin:10px 0 4px}
+.glg p{margin:0 0 7px;font-size:14.5px;line-height:1.45}
+</style>
+<section class="sec nb" id="terms"><div class="wrap">
+<details class="gl" open><summary><h2>Terms first</h2><span class="mut">50 one-liners. Every card below assumes these.</span></summary>
+<div class="glg">
+<div>
+<h4>Audio</h4>
+<p><b>Sampling rate (sr)</b> Samples recorded per second, in Hz. Speech models use 16,000 Hz (16 kHz).</p>
+<p><b>Waveform / array</b> The raw sample values in time order. One mono clip has shape <code>(num_samples,)</code>.</p>
+<p><b>Mono / stereo</b> One or two audio channels. Speech models expect mono.</p>
+<p><b>Resampling</b> Changing the sampling rate. Duration stays; the sample count scales with the rate.</p>
+<p><b>Nyquist limit</b> A sampling rate keeps frequencies up to half its value: 16 kHz keeps up to 8 kHz.</p>
+<p><b>Spectrogram</b> How much energy each frequency has over time: a picture of the sound.</p>
+<p><b>Log-Mel spectrogram</b> A spectrogram with bands spaced like human hearing (mel scale), on a log scale. Whisper’s input, SpeechT5’s output.</p>
+<p><b>Frame (time step)</b> One slice of time in a model’s sequence. Wav2Vec2 makes one every 20 ms.</p>
+<p><b>Phoneme</b> The spoken counterpart of a letter, 45–60 per language. A lexicon (G2P, grapheme-to-phoneme) maps words to phonemes.</p>
+<h4>Training</h4>
+<p><b>Effective batch</b> Per-device batch × gradient-accumulation steps × number of GPUs.</p>
+<p><b>Gradient accumulation</b> Add up gradients over several small batches, then update once.</p>
+<p><b>Gradient checkpointing</b> Recompute activations in the backward pass: less memory, slower.</p>
+<p><b>Warmup</b> The learning rate climbs linearly from 0 over the first steps.</p>
+<p><b>Mixed precision (fp16)</b> Compute in 16-bit floats for speed and memory.</p>
+<p><b>Quantization (int8)</b> Store weights as 8-bit integers to save memory.</p>
+<p><b>Beam search</b> Keep the k best partial transcripts at each step (<code>beam_size</code> = k).</p>
+<p><b>Streaming</b> Read dataset examples on the fly instead of downloading everything.</p>
+</div>
+<div>
+<h4>Model plumbing</h4>
+<p><b>Embedding</b> A fixed-length vector that summarizes something: a frame, a clip, a segment, a voice.</p>
+<p><b>Hidden state</b> The vector a Transformer layer outputs for each frame. <code>last_hidden_state</code> is the final layer’s.</p>
+<p><b>Mean pooling</b> Averaging the frame vectors over time to get one vector per clip.</p>
+<p><b>Logits</b> Raw scores before softmax. Not probabilities.</p>
+<p><b>Feature extractor</b> Prepares audio: checks sr, normalizes, pads, batches (Whisper’s also makes log-Mel). No neural net.</p>
+<p><b>Tokenizer</b> Converts text to integer ids and back.</p>
+<p><b>Processor</b> A feature extractor and a tokenizer bundled into one object.</p>
+<p><b>Data collator</b> Builds each training batch: pads to the batch’s longest item and marks padded labels −100.</p>
+<p><b>−100</b> The label value PyTorch losses skip (<code>ignore_index</code>).</p>
+<p><b>Encoder-only / encoder-decoder</b> Encoder-only reads and represents. Encoder-decoder (seq2seq) adds a decoder that writes the output token by token.</p>
+<p><b>Teacher forcing</b> In training, the decoder is fed the true previous tokens, not its own guesses.</p>
+<p><b>MLM / CLM</b> Masked LM (BERT): hide words, predict them from both sides. Causal LM (GPT): predict the next word, left to right.</p>
+<p><b>Self-supervised</b> The target comes from the input itself, like predicting what was masked. No human labels.</p>
+<p><b>Quantized vector</b> A vector snapped to the nearest entry of a learned codebook. Wav2Vec2 predicts these for masked steps.</p>
+<p><b>Contrastive loss</b> Trains a model to pick the true target out of distractors by similarity.</p>
+<p><b>CTC</b> Connectionist Temporal Classification: a loss that lets a model emit a token or a blank at every frame, without frame-level labels.</p>
+<p><b>Blank token (ε)</b> CTC’s “nothing new here” symbol. It also keeps repeated letters apart.</p>
+<p><b>BPE</b> Byte-pair encoding: subword tokens built by merging frequent character pairs.</p>
+<p><b>Catastrophic forgetting</b> Fine-tuning overwrites knowledge the pretrained model had.</p>
+</div>
+<div>
+<h4>Tasks and metrics</h4>
+<p><b>LID</b> Spoken language identification: audio → which language.</p>
+<p><b>ASR</b> Automatic speech recognition: audio → text, “what was said”.</p>
+<p><b>Diarization</b> Splitting a recording by speaker: “who spoke when”.</p>
+<p><b>VAD</b> Voice activity detection: marks the stretches that contain speech.</p>
+<p><b>Speaker embedding</b> A vector for a voice. x-vector (512-d) and ECAPA-TDNN (192-d) are SpeechBrain models trained on VoxCeleb (celebrity interviews).</p>
+<p><b>TDNN</b> Time-delay neural network: 1-D convolutions over time. ECAPA adds channel attention.</p>
+<p><b>Cosine similarity / distance</b> Similarity = x·y ÷ (‖x‖‖y‖), 1 means same direction. Distance = 1 − similarity.</p>
+<p><b>AHC</b> Agglomerative hierarchical clustering: each segment starts alone; merge the closest pair until k clusters remain.</p>
+<p><b>Linkage</b> How the distance between two clusters is measured: single, complete, average or ward.</p>
+<p><b>WER</b> Word error rate = (substitutions + deletions + insertions) ÷ words in the reference.</p>
+<p><b>TTS</b> Text-to-speech.</p>
+<p><b>Acoustic model</b> Text (plus a voice) → mel spectrogram: SpeechT5, Tacotron2, FastSpeech.</p>
+<p><b>Vocoder</b> Mel spectrogram → waveform: HiFi-GAN, WaveNet.</p>
+<p><b>Reduction factor r</b> SpeechT5 predicts r = 2 mel frames per decoder step.</p>
+</div>
+</div>
+</details>
+</div></section>
+
+<style>
+.chain{border-top:1px solid var(--line);margin-top:14px}
+.row{display:grid;grid-template-columns:8em minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.wk{font:700 16px "Space Grotesk",sans-serif}
+.wk span{display:block;font:500 14px Inter,sans-serif;color:var(--mut)}
+.sts{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.st{border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.3;border:1.5px solid var(--line);background:var(--sheet)}
+.st b{display:block;font-weight:600}
+.st code{font-size:13px;padding:0;background:none}
+.st.prep{background:var(--code);border-color:var(--code)}
+.st.nn{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.st.op{background:var(--mist);border-color:var(--A)}
+.st.io{border-style:dashed;border-color:var(--mut)}
+.ar{color:var(--mut);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin:12px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:20px;height:14px;border-radius:4px;border:1.5px solid var(--line)}
+.legend .p{background:var(--code);border-color:var(--code)}
+.legend .n{background:var(--ink);border-color:var(--ink)}
+.legend .o{background:var(--mist);border-color:var(--A)}
+.legend .x{border-style:dashed;border-color:var(--mut)}
+.fam td:first-child{font-weight:600;white-space:nowrap}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec nb" id="template"><div class="wrap">
+<h2>One template for all four weeks</h2>
+<p class="lead">Every pipeline is prep → neural net → a pooling or decoding step → output. Most “what does X do?” questions are answered by knowing which box X sits in. This is the revision notebook’s whole syllabus on one sheet.</p>
+<div class="chain">
+<div class="row"><div class="wk">Week 5<span>Language ID</span></div><div class="sts">
+<span class="st io">audio, 16 kHz</span><span class="ar">→</span>
+<span class="st prep"><b>Wav2Vec2Processor</b>normalize · pad · batch</span><span class="ar">→</span>
+<span class="st nn"><b>Wav2Vec2Model</b><code>(B, T, 768)</code></span><span class="ar">→</span>
+<span class="st op"><b>.mean(dim=1)</b><code>(B, 768)</code></span><span class="ar">→</span>
+<span class="st nn"><b>CNN classifier</b>Conv1d ×2 · Linear ×2</span><span class="ar">→</span>
+<span class="st io">language</span></div></div>
+<div class="row"><div class="wk">Week 6<span>Diarization</span></div><div class="sts">
+<span class="st io">audio</span><span class="ar">→</span>
+<span class="st prep"><b>ffmpeg / librosa</b>WAV, 16 kHz, mono</span><span class="ar">→</span>
+<span class="st nn"><b>Whisper</b>segments: start, end, text</span><span class="ar">→</span>
+<span class="st nn"><b>ECAPA-TDNN</b>192-d per segment</span><span class="ar">→</span>
+<span class="st op"><b>cosine + AHC</b><code>n_clusters = k</code></span><span class="ar">→</span>
+<span class="st io">speaker per segment</span></div></div>
+<div class="row"><div class="wk">Week 7<span>ASR with CTC</span></div><div class="sts">
+<span class="st io">audio</span><span class="ar">→</span>
+<span class="st prep"><b>Wav2Vec2Processor</b><code>input_values (B, N)</code></span><span class="ar">→</span>
+<span class="st nn"><b>Wav2Vec2ForCTC</b><code>logits (B, T, vocab)</code></span><span class="ar">→</span>
+<span class="st op"><b>argmax + collapse</b><code>batch_decode</code></span><span class="ar">→</span>
+<span class="st io">text</span></div></div>
+<div class="row"><div class="wk">Week 7<span>ASR, seq2seq</span></div><div class="sts">
+<span class="st io">audio</span><span class="ar">→</span>
+<span class="st prep"><b>WhisperFeatureExtractor</b><code>log-Mel (B, 80, 3000)</code></span><span class="ar">→</span>
+<span class="st nn"><b>Whisper encoder → decoder</b>decoder reads previous tokens</span><span class="ar">→</span>
+<span class="st op"><b>WhisperTokenizer</b><code>decode</code></span><span class="ar">→</span>
+<span class="st io">text</span></div></div>
+<div class="row"><div class="wk">Week 8<span>Text-to-speech</span></div><div class="sts">
+<span class="st io">text</span><span class="ar">→</span>
+<span class="st prep"><b>SpeechT5Processor</b>characters → <code>input_ids</code></span><span class="ar">→</span>
+<span class="st nn"><b>SpeechT5ForTextToSpeech</b>+ x-vector 512 · r = 2</span><span class="ar">→</span>
+<span class="st op"><b>mel spectrogram</b><code>(frames, 80)</code></span><span class="ar">→</span>
+<span class="st nn"><b>SpeechT5HifiGan</b>vocoder</span><span class="ar">→</span>
+<span class="st io">waveform, 16 kHz</span></div></div>
+</div>
+<div class="legend"><span><i class="p"></i>prep: never learns</span><span><i class="n"></i>neural net</span><span><i class="o"></i>pooling, decoding or intermediate</span><span><i class="x"></i>input or output</span></div>
+<h3 style="margin-top:22px">Three model families, side by side</h3>
+<div class="scroll"><table class="stack fam">
+<thead><tr><th></th><th>Wav2Vec2</th><th>Whisper</th><th>SpeechT5 (TTS)</th></tr></thead>
+<tbody>
+<tr><td>Input</td><td>raw waveform, 16 kHz (<code>input_values</code>)</td><td>log-Mel, 80 × 3000 = 30 s (<code>input_features</code>)</td><td>text ids + speaker embedding (512)</td></tr>
+<tr><td>Body</td><td>CNN encoder (÷320, a frame per 20 ms) + Transformer encoder. Encoder-only</td><td>Transformer encoder-decoder</td><td>Transformer encoder-decoder with speech and text pre/post-nets</td></tr>
+<tr><td>Pre-training</td><td>self-supervised: mask latents, pick the true quantized one (contrastive). BERT’s idea on audio</td><td>supervised seq2seq on 680k hours of audio + transcripts</td><td>joint speech + text pre-training</td></tr>
+<tr><td>Output</td><td>hidden states <code>(B, T, 768)</code> or CTC logits <code>(B, T, vocab)</code></td><td>text tokens, one at a time</td><td>mel spectrogram: needs a vocoder</td></tr>
+<tr><td>Fine-tune loss</td><td>CTC</td><td>cross-entropy, −100 ignored</td><td>spectrogram loss (L1), padded frames −100</td></tr>
+<tr><td>In the course</td><td>W5 LID features, W7 ASR</td><td>W6 timestamps, W7 ASR</td><td>W8 TTS</td></tr>
+</tbody></table></div>
+</div></section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:12px;margin-top:14px}
+.rule{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--sheet)}
+.rule h4{margin:0 0 4px}
+.rule p{font-size:15px;margin:.35em 0}
+.seen{font-size:14px;color:var(--mut)}
+.mb{margin:8px 0 2px}
+.mb div{display:grid;grid-template-columns:5.2em minmax(0,1fr) 1.6em;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.mb i{display:block;height:12px;border-radius:6px;background:var(--A)}
+.mb span:last-child{text-align:right;font-weight:600}
+</style>
+<section class="sec nb" id="rules"><div class="wrap">
+<h2>Rules that removed most wrong options</h2>
+<p class="lead">Counted over the 81 past questions. Reason first; use these to break ties.</p>
+<div class="rules">
+<div class="rule"><h4>MSQs: never one, never all</h4><p>All 25 multi-select questions had at least two correct options and at least one wrong one.</p>
+<div class="mb"><div><span>2 correct</span><i style="width:100%"></i><span>11</span></div><div><span>3 correct</span><i style="width:90.9%"></i><span>10</span></div><div><span>4 correct</span><i style="width:27.3%"></i><span>3</span></div><div><span>5 correct</span><i style="width:9.1%"></i><span>1</span></div></div>
+<p class="seen">Ticked one? Look again. Ticked all? Drop the weakest.</p></div>
+<div class="rule"><h4>Absolutes about outcomes lose</h4><p>All 9 options built on <i>always, only, exactly, fixed, strictly, mandatory part</i> were wrong.</p><p class="seen">“beam_size=3 → always 100% accurate” · “3 epochs → always perfect speech” · “exactly (N/8) × 7 steps” · “49 is fixed for any length” · “only English” · “pre-trained only on text” · “strictly mono → RuntimeError” · “HiFi-GAN is a mandatory part”. But a “must” that states a required input can be right: “a speaker embedding must be given at inference” ✓.</p></div>
+<div class="rule"><h4>Role swaps lose</h4><p>The wrong option gives a box another box’s job. Check A1’s table.</p><p class="seen">Whisper as the clusterer or embedder · a processor with a neural net · a collator that resamples or computes log-Mel · a CTC collator that makes speaker embeddings · a vocoder that tokenizes.</p></div>
+<div class="rule"><h4>Literal readings of names lose</h4><p><code>int8</code> was offered as “8-second chunks”, “8-bit WAV” and “8 languages”. It means 8-bit integer weights.</p><p class="seen">When an option reads a parameter’s name or number word for word, suspect it.</p></div>
+<div class="rule"><h4>Off-task parts lose</h4><p>In pipeline MSQs, anything from another task was wrong.</p><p class="seen">TTS, LID, POS tagging, NER inside diarization · uppercase text or a bigger hidden size for TTS fine-tuning · “compress the audio into a ZIP” for a vocoder.</p></div>
+<div class="rule"><h4>Vague “better” loses, mechanisms win</h4><p>“More flexibility”, “optimized for Transformers”, “a more powerful vocoder”, “a much larger encoder” all lost.</p><p class="seen">The right option names what goes in and what comes out.</p></div>
+<div class="rule"><h4>Opposite-effect decoys</h4><p>Know the direction of each knob.</p><p class="seen">More padding lengthens · characters give a smaller vocabulary and can spell new words · too few clusters merge speakers (they don’t split one) · humans hear up to about 20 kHz, not 16.</p></div>
+<div class="rule"><h4>Scope words decide</h4><p>“Who spoke when” needs no ASR; “speaker-attributed transcription” needs ASR, timestamps and alignment.</p><p class="seen">“The text is accurate” rules out ASR causes. “Definite causes” is stricter than “most likely”.</p></div>
+<div class="rule"><h4>Numericals carry decoys</h4><p>Multiply only the dimensions of the tensor asked about, and follow the question’s own simplification.</p><p class="seen">40 languages, 1,000 clips and 16 kHz were decoys in a batch-size question · “factor of 320” means N ÷ 320 · check bytes vs MB, samples vs seconds.</p></div>
+</div>
+<h3 style="margin-top:22px">What changed in 2026</h3>
+<p class="lead">The 2026 papers had 16 and 20 questions of 2–4 marks each (2025 T2 had 11 questions of 3–5). They added 7 code fill-ins (<code>cast_column</code>, <code>WhisperTokenizer</code>, <code>feature_extractor</code>, <code>set()</code>, <code>mean</code>, <code>pad_token_id</code> + <code>vocab_size</code>, <code>Conv1d(128, 256)</code>) and more SpeechBrain practicalities (mono, 16 kHz, stereo, <code>.to(device)</code>, <code>no_grad</code>). Expect exact API names.</p>
+</div></section>
+
+<style>
+.tierband{padding-block:22px 18px}
+.tierband.A{background:color-mix(in srgb,var(--A) 13%,var(--bg))}
+.tierband.B{background:color-mix(in srgb,var(--B) 12%,var(--bg))}
+.tierband.C{background:color-mix(in srgb,var(--C) 13%,var(--bg))}
+.tierband p{margin:.35em 0 0;max-width:72ch}
+.card{border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.2vw,24px);margin-block:18px;background:var(--sheet)}
+.ch{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:10px}
+.ch h3{flex:1 1 15em}
+.cid{font:700 15px "Space Grotesk",sans-serif;color:var(--on);background:var(--A);border-radius:8px;padding:3px 9px}
+.card.B .cid{background:var(--B)}
+.card.C .cid{background:var(--C)}
+.chip{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap;color:var(--mut)}
+.chip.variation{border-color:var(--B);color:var(--B)}
+.chip.quick{border-color:var(--A);color:var(--A)}
+.split{display:grid;gap:22px;align-items:start}
+@media(min-width:1100px){.split{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}.card.wide .split{grid-template-columns:minmax(0,1fr)}}
+[data-mode=notes] .split,[data-mode=drills] .split,[data-miss="1"] .split{grid-template-columns:minmax(0,1fr)}
+[data-mode=notes] .drill,[data-mode=drills] .notes,[data-mode=drills] .nb{display:none}
+[data-miss="1"] .notes,[data-miss="1"] .nb,[data-miss="1"] .q:not(.is-bad){display:none}
+[data-miss="1"] .card:not(:has(.q.is-bad)){display:none}
+.notes ul,.notes ol{padding-left:1.25em;margin:.4em 0}
+.notes li{margin:.3em 0}
+.hook{background:var(--mist);border-radius:10px;padding:10px 13px;margin:10px 0;font-size:15px}
+.trap{border:1.5px solid color-mix(in srgb,var(--bad) 50%,var(--line));border-radius:10px;padding:10px 13px;margin:10px 0;font-size:15px}
+.formula{font:600 16px/1.5 "JetBrains Mono",ui-monospace,monospace;background:var(--code);border-radius:10px;padding:10px 14px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+.sizes{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sizes span{font-size:14px;border:1px solid var(--line);border-radius:8px;padding:3px 9px;white-space:nowrap}
+.sizes b{font-family:"Space Grotesk",sans-serif}
+.drill .dh{font-size:15px;color:var(--mut);margin:2px 0 0}
+.card.wide .drill{max-width:880px}
+.q{padding:14px 0;border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:0}
+.qh{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;margin-bottom:6px}
+.qn{font:700 15px "Space Grotesk",sans-serif}
+.src{color:var(--mut)}
+.stem{font-size:15.5px}
+.opts{display:grid;gap:6px;margin:9px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;font-size:15px;min-height:44px}
+.opt:hover{border-color:var(--mut)}
+.opt input{margin:3px 0 0;flex:none;width:18px;height:18px;accent-color:var(--ink)}
+.opt:has(input:focus-visible){outline:2px solid var(--B);outline-offset:2px}
+.opt>span{flex:1}
+.opt pre{margin:0;font-size:13px}
+.opt.ok{border-color:var(--A);background:color-mix(in srgb,var(--A) 11%,transparent)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.opt.miss{border-color:var(--A);border-style:dashed}
+.opt.ok::after,.opt.bad::after,.opt.miss::after{font-size:13px;font-weight:700;white-space:nowrap;align-self:center}
+.opt.ok::after{content:"✓ key";color:var(--A)}
+.opt.bad::after{content:"✗ wrong";color:var(--bad)}
+.opt.miss::after{content:"missed";color:var(--A)}
+.numrow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:9px 0;font-size:14px;font-weight:600}
+.num,.blk select,.werbox input{font:16px Inter,sans-serif;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.num{width:11em}
+.q.is-ok .num{border-color:var(--A)}
+.q.is-bad .num{border-color:var(--bad)}
+.blks{display:grid;gap:8px;margin:9px 0}
+.blk{display:flex;gap:10px;align-items:center}
+.bl{font:700 16px "Space Grotesk",sans-serif;width:1.4em}
+.blk select{max-width:100%}
+.blk.ok select{border-color:var(--A)}
+.blk.bad select{border-color:var(--bad)}
+.qa{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:4px}
+.verdict{font-weight:700;font-size:15px}
+.verdict.ok{color:var(--A)}
+.verdict.bad{color:var(--bad)}
+.ex{background:var(--mist);border-radius:10px;padding:9px 14px;margin-top:10px;font-size:15px}
+.ex p{margin:.35em 0}
+</style>
+
+<section class="tierband A" id="tierA"><div class="wrap"><h2>Tier A · Easy wins</h2><p>Spot the pattern, answer in under a minute. Six cards, 26 drills. These topics carried 107 of the 250 marks, plus A1’s role questions, which cut across every topic.</p></div></section>
+<div class="wrap">
+
+<article class="card A" id="a1">
+<div class="ch"><span class="cid">A1</span><h3>Roles: one job per box</h3><span class="chip">5/5 papers</span><span class="chip">22 MCQs · 66 marks</span></div>
+<div class="split"><div class="notes">
+<p>“What does X do / represent?” was asked 22 times. Each box has one job; the wrong options hand it a different box’s job.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Box</th><th>Its one job</th><th>Wrong options gave it</th></tr></thead>
+<tbody>
+<tr><td>Wav2Vec2Processor</td><td>Normalize the waveform, pad, add the batch dim, return tensors (tokenize text through its tokenizer)</td><td>hidden states · resampling · reading file paths · a neural net</td></tr>
+<tr><td>WhisperProcessor</td><td>WhisperFeatureExtractor (log-Mel) + WhisperTokenizer (text ↔ ids)</td><td>a model that transcribes · a resampler · a WER loss</td></tr>
+<tr><td>Wav2Vec2Model</td><td>Waveform → contextual frame vectors <code>(B, T, 768)</code></td><td>normalizing raw audio · vocabulary probabilities</td></tr>
+<tr><td>Logits (ForCTC)</td><td>Raw, unnormalized score per vocabulary token (blank included) per frame</td><td>probabilities · phonemes · speaker identities</td></tr>
+<tr><td><code>.mean(dim=1)</code></td><td>Variable-length frames → one fixed-length vector per clip</td><td>lowering sr · keeping loud peaks · undoing the CNN</td></tr>
+<tr><td><code>torch.no_grad()</code></td><td>Stop recording the gradient graph</td><td><code>model.train()</code> · <code>squeeze()</code> · a requires_grad loop</td></tr>
+<tr><td>Whisper in diarization</td><td>Text + segment/word timestamps</td><td>clustering · speaker embeddings · diarizing alone</td></tr>
+<tr><td>ECAPA / x-vector</td><td>Segment audio → one speaker embedding</td><td>transcribing · clustering</td></tr>
+<tr><td>Agglomerative clustering</td><td>Merge the closest embeddings until k clusters remain</td><td>transcribing · embedding · VAD</td></tr>
+<tr><td>Speaker embedding (TTS)</td><td>Voice identity, fed to SpeechT5 with the text</td><td>translating · denoising · speeding up</td></tr>
+<tr><td>Vocoder</td><td>Mel spectrogram → waveform</td><td>G2P · durations · speaker embeddings · zipping</td></tr>
+<tr><td>CTC blank</td><td>Align many frames with fewer letters; separate repeats</td><td>end of sentence · OOV · “silence”</td></tr>
+<tr><td><code>compute_type="int8"</code></td><td>Quantize weights to 8-bit integers</td><td>8-second chunks · 8-bit WAV · 8 languages</td></tr>
+<tr><td>Freezing the encoder</td><td>Protect pretrained knowledge on tiny data</td><td>latency · no CTC · more capacity</td></tr>
+<tr><td><code>group_by_length</code></td><td>Batch similar lengths → less padding</td><td>equal lengths · sorting everything · transcript length</td></tr>
+</tbody></table></div>
+<div class="hook"><b>Hook.</b> The processor is the prep cook: it washes and portions (normalize, pad, batch) but never cooks. The model is the chef. Buying from the right farm, 16 kHz, happens before either: <code>cast_column</code> or <code>librosa.load(sr=16000)</code>.</div>
+<div class="hook"><b>Hook.</b> The mel spectrogram is sheet music and the vocoder is the pianist. The speaker embedding picks the singer, and the singer stands with SpeechT5, not with the pianist.</div>
+</div><div class="drill" data-card="a1"></div></div>
+</article>
+
+<article class="card A" id="a2">
+<div class="ch"><span class="cid">A2</span><h3>WER: align, count, divide by the reference</h3><span class="chip">5/5 papers</span><span class="chip">16 marks</span><span class="chip">notebook</span></div>
+<div class="split"><div class="notes">
+<div class="formula">WER = (S + D + I) ÷ N<sub>ref</sub></div>
+<p>Errors per word that should have been said. N is always the reference (ground truth) length, never the prediction’s.</p>
+<ol>
+<li>Split both sentences into words.</li>
+<li>Align with the fewest edits. Never compare word 1 with word 1, word 2 with word 2.</li>
+<li>Label each gap: <b>S</b> a wrong word in a slot (jumps → jumped, apples → apple), <b>D</b> a reference word missing, <b>I</b> an extra predicted word.</li>
+<li>Divide by the reference word count.</li>
+</ol>
+<style>
+.werbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.werbox label{display:block;font-size:14px;font-weight:600;margin:6px 0 3px}
+.werbox input{width:100%}
+.wex{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.wex button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+table.al{width:auto;font-size:14px;margin-top:6px}
+table.al th,table.al td{border:0;padding:4px 7px;white-space:nowrap;text-align:center}
+table.al th{text-align:left}
+table.al td.S{background:color-mix(in srgb,var(--C) 20%,transparent)}
+table.al td.D{background:color-mix(in srgb,var(--bad) 16%,transparent)}
+table.al td.I{background:color-mix(in srgb,var(--B) 17%,transparent)}
+.wres{font-size:15px;margin:.4em 0 0}
+</style>
+<div class="werbox">
+<label for="wref">Reference</label><input id="wref" value="the cat sat on the mat" autocomplete="off" spellcheck="false">
+<label for="whyp">Prediction</label><input id="whyp" value="the cat sit on the" autocomplete="off" spellcheck="false">
+<div class="wex"><button type="button" data-wr="the cat sat on the mat" data-wh="the cat sit on the">Notebook: cat</button><button type="button" data-wr="the boy is playing in the park" data-wh="the girl is happily playing park">Notebook: boy</button><button type="button" data-wr="the quick brown fox jumps over the lazy dog" data-wh="the quick fox jumped over a lazy dog">2025 T3</button><button type="button" data-wr="the quick brown fox jumps over a lazy dog" data-wh="a quick hungry fox jumps over lazy dog">2026 T1</button></div>
+<div id="wout" aria-live="polite"></div>
+<p class="small mut">Type your own pair. Like jiwer’s default, “Dog” and “dog” count as different words.</p>
+</div>
+<div class="trap"><b>Traps.</b> Equal lengths can still hide a D plus an I. A changed ending is a whole substitution. The notebook’s table labels the missing “mat” as I; it is a D (its formula line, (1 + 0 + 1) ÷ 6, is right).</div>
+<p class="small"><b>Edge cases.</b> WER can exceed 1 when there are many insertions. <code>jiwer.wer(list, list)</code> pools: total errors ÷ total reference words, not the average of sentence scores. If alignment is unclear, run the notebook’s table: <code>D[i][j] = D[i-1][j-1]</code> when words match, else <code>1 + min(sub, del, ins)</code>; bottom-right cell ÷ N.</p>
+</div><div class="drill" data-card="a2"></div></div>
+</article>
+
+<article class="card A" id="a3">
+<div class="ch"><span class="cid">A3</span><h3>Diarization: the pipeline and who does what</h3><span class="chip">4/5 papers</span><span class="chip">30 marks</span><span class="chip">notebook</span></div>
+<div class="split"><div class="notes">
+<p><b>Diarization = who spoke when.</b> ASR = what was said. Whisper’s text isn’t needed to diarize; its segment timestamps are.</p>
+<div class="sts" style="margin:10px 0">
+<span class="st io">WAV, 16 kHz, mono</span><span class="ar">→</span><span class="st nn"><b>VAD / segments</b>Whisper or pyannote</span><span class="ar">→</span><span class="st nn"><b>Embed</b>ECAPA per segment</span><span class="ar">→</span><span class="st op"><b>Score</b>cosine similarity</span><span class="ar">→</span><span class="st op"><b>Cluster</b>AHC, k known</span><span class="ar">→</span><span class="st io">labels, merged turns</span>
+</div>
+<div class="hook"><b>Hook: Very Excited Speakers Clash.</b> VAD, Embed, Score, Cluster. Add Whisper when you also want the words, then align the two.</div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>The question says</th><th>Necessary</th><th>Never</th></tr></thead>
+<tbody>
+<tr><td>“who spoke when” (2025 T1, 2025 T3, 2026 T1)</td><td>VAD · speaker embeddings · similarity · clustering</td><td>speech-to-text, LID, TTS, POS tagging, NER</td></tr>
+<tr><td>“speaker-attributed transcription” with Whisper (2026 T2)</td><td>the four above + speech recognition with timestamps + alignment and segment merging</td><td>LID, TTS</td></tr>
+</tbody></table></div>
+<ul class="small">
+<li>Course assumptions: one speaker per segment, and the speaker count is known (<code>num_speakers = 2</code> in the interview demo).</li>
+<li>Good practice: <code>.to(device)</code>, normalized waveforms, segments in batches, <code>torch.no_grad()</code>. Text never enters the speaker encoder.</li>
+<li>ECAPA input: raw mono waveform at 16 kHz, any length. It computes its own filterbank features and pools over time to a fixed 192 values.</li>
+<li>AgglomerativeClustering and KMeans need k. DBSCAN needs a distance threshold (eps) instead.</li>
+</ul>
+</div><div class="drill" data-card="a3"></div></div>
+</article>
+
+<article class="card A" id="a4">
+<div class="ch"><span class="cid">A4</span><h3>TTS: SpeechT5, speaker embedding, vocoder</h3><span class="chip">5/5 papers</span><span class="chip">34 marks</span><span class="chip">notebook</span></div>
+<div class="split"><div class="notes">
+<div class="sts" style="margin:4px 0 10px">
+<span class="st io">text</span><span class="ar">→</span><span class="st prep"><b>SpeechT5Processor</b>chars → ids</span><span class="ar">→</span><span class="st nn"><b>SpeechT5ForTextToSpeech</b>+ speaker embedding (512)</span><span class="ar">→</span><span class="st op"><b>log-mel</b><code>(frames, 80)</code></span><span class="ar">→</span><span class="st nn"><b>SpeechT5HifiGan</b></span><span class="ar">→</span><span class="st io">waveform</span>
+</div>
+<div class="hook"><b>Hook: The Poet Mumbles; the Vocoder Wakes it.</b> Text → Phonemes (or characters) → Mel → Vocoder → Waveform. TTS is ASR run backwards.</div>
+<h4>SpeechT5 facts the keys rewarded</h4>
+<ul>
+<li>Encoder-decoder Transformer, pre-trained on speech <i>and</i> text.</li>
+<li>Inputs: text ids plus a speaker embedding, which is required at inference too. Labels when fine-tuning: target log-mel spectrograms.</li>
+<li>Output is a mel spectrogram, not audio. HiFi-GAN is a separate model passed as <code>vocoder=</code>; leave it out and you get the spectrogram back.</li>
+<li>Reduction factor r = 2: two mel frames per decoder step, so the decoder reads every second frame, and the collator trims targets to a multiple of 2.</li>
+<li>Speaker embeddings are 512-d x-vectors from <code>speechbrain/spkrec-xvect-voxceleb</code>. Swap the vector and the voice changes (the Colab picked voices by test-set index).</li>
+</ul>
+<h4>New or low-resource language (the course used Dutch VoxPopuli)</h4>
+<ul>
+<li>Characters missing from the vocabulary get mapped (à → a, ç → c, ë → e, ö → o, ü → u) or the text becomes phonemes.</li>
+<li>English-trained x-vectors still work, multi-dialect speakers help, and the HiFi-GAN vocoder is mostly language-agnostic, so it is reused.</li>
+<li>ASR-grade data (VoxPopuli) gives “decent, not great” voices; real TTS data is studio-recorded.</li>
+</ul>
+<div class="scroll"><table class="stack">
+<thead><tr><th></th><th>Tacotron2</th><th>FastSpeech</th></tr></thead>
+<tbody>
+<tr><td>Makes frames</td><td>one after another, guided by attention (autoregressive)</td><td>all at once: duration predictor + length regulator</td></tr>
+<tr><td>Weak spot</td><td>skips or repeats words when attention slips</td><td>needs duration targets to train</td></tr>
+</tbody></table></div>
+<p class="small mut">History (lectures, not yet asked): concatenative unit selection → HMM parametric (HTS) → neural vocoders → end-to-end.</p>
+</div><div class="drill" data-card="a4"></div></div>
+</article>
+
+<article class="card A" id="a5">
+<div class="ch"><span class="cid">A5</span><h3>Embedding and tensor counts</h3><span class="chip">4/5 papers</span><span class="chip">16 marks</span></div>
+<div class="split"><div class="notes">
+<div class="formula">floats = items × dim · bytes = floats × 4 · MB = bytes ÷ 1024²</div>
+<p>“Items” is whatever gets one vector: speakers × segments each, documents × sentences, or the batch. Numbers that don’t describe the stored tensor are decoys.</p>
+<ul>
+<li>Worked (2025 T1): an x-vector model, 100 speakers, one 512-d vector each → 100 × 512 = 51,200.</li>
+<li>Worked (2026 T2): all-mpnet-base-v2, 400 documents × 25 sentences × 768 = 7,680,000.</li>
+</ul>
+<h4>Sizes worth memorizing</h4>
+<div class="sizes"><span>x-vector <b>512</b></span><span>ECAPA-TDNN <b>192</b></span><span>Wav2Vec2-base <b>768</b></span><span>large / XLS-R <b>1024</b></span><span>all-mpnet-base-v2 <b>768</b></span><span>SpeechT5 speaker emb. <b>512</b></span><span>float32 <b>4 bytes</b></span></div>
+<div class="hook"><b>Hook.</b> TTS speaks in 512s (x-vector), diarization clusters in 192s (ECAPA).</div>
+</div><div class="drill" data-card="a5"></div></div>
+</article>
+
+<article class="card A" id="a6">
+<div class="ch"><span class="cid">A6</span><h3>Samples and seconds</h3><span class="chip">4/5 papers</span><span class="chip">11 marks</span><span class="chip">notebook</span></div>
+<div class="split"><div class="notes">
+<div class="formula">samples = sr × seconds · seconds = len(array) ÷ sr</div>
+<p>Hz means “per second”: 16 kHz is 16,000 numbers for every second of sound.</p>
+<ul>
+<li>Worked (2025 T1): <code>librosa.load("audio.wav", sr=16000)</code> gives shape <code>(320000,)</code> → 320,000 ÷ 16,000 = 20 s.</li>
+<li>Worked (2026 T2): 16,000 Hz × 8 s = 128,000 samples.</li>
+<li>Notebook: the trumpet clip, 117,601 samples at 22,050 Hz → 5.33 s.</li>
+<li>Resampling changes the count, never the duration.</li>
+</ul>
+<div class="trap"><b>Trap.</b> <code>librosa.load(path)</code> with no <code>sr</code> resamples to 22,050 Hz and mixes to mono. <code>sr=None</code> keeps the file’s own rate. The notebook’s <code>waveshow(array, sr=16000)</code> on a 22,050 Hz array draws a time axis that is too long.</div>
+<p class="small">Why 16 kHz everywhere: it keeps frequencies up to 8 kHz, enough for speech, and every model in the course was trained at 16 kHz.</p>
+</div><div class="drill" data-card="a6"></div></div>
+</article>
+</div>
+
+<section class="tierband B" id="tierB"><div class="wrap"><h2>Tier B · Core: one mental model per topic</h2><p>These repeat with new wording each time. Learn the model and the API names, then drill. Four cards, 23 drills, 113 of the 250 marks.</p></div></section>
+<div class="wrap">
+
+<style>
+.flow{font-size:15px;background:var(--code);border-radius:10px;padding:10px 14px;margin:4px 0 12px;line-height:1.7}
+.libs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26em),1fr));gap:12px}
+.lib{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.lib h4{margin:0 0 6px}
+.lib pre{margin:6px 0}
+.lib p{font-size:14.5px;margin:.35em 0}
+</style>
+<article class="card B wide" id="b1">
+<div class="ch"><span class="cid">B1</span><h3>Library map: who calls what, with which arguments</h3><span class="chip">4/5 papers</span><span class="chip">30 marks</span><span class="chip">notebook</span></div>
+<div class="split"><div class="notes">
+<div class="flow">audio file → <b>datasets / librosa / torchaudio</b> (array, sr = 16 kHz) → <b>Processor</b> (feature extractor + tokenizer, no neural net) → <b>Model</b> (neural net) → pool / head / decode → <b>jiwer</b> for WER. Training wraps the model in a <b>Trainer</b> fed by a <b>data collator</b>.</div>
+<div class="libs">
+<section class="lib"><h4>Hugging Face datasets: load and prepare</h4>
+<pre><code>ds = load_dataset("facebook/voxpopuli", "en",
+                  split="train", streaming=True)
+few = ds.take(50)          # reads only 50 rows
+
+ds = load_dataset(name, split="train")   # downloaded
+ds = ds.cast_column("audio", Audio(sampling_rate=16000))
+ds = ds.map(prepare, remove_columns=ds.column_names)
+ds = ds.train_test_split(test_size=0.2, seed=42)
+ds["train"][0]["audio"]   # {"array", "sampling_rate", "path"}</code></pre>
+<p><code>streaming=True</code> skips the full download. <code>cast_column</code> is the resampler: audio is converted when read.</p></section>
+<section class="lib"><h4>librosa, torchaudio, ffmpeg: read files</h4>
+<pre><code>y, sr = librosa.load(path, sr=16000)
+                         # default: sr=22050, mono=True
+wav, sr = torchaudio.load(path)    # (channels, samples)
+wav = torchaudio.functional.resample(wav, sr, 16000)
+wav = wav.mean(dim=0, keepdim=True)     # stereo → mono
+!ffmpeg -i in.mp3 -ar 16000 -ac 1 out.wav</code></pre>
+<p>librosa returns a NumPy array and resamples; torchaudio returns a tensor at the file’s own rate and keeps stereo.</p></section>
+<section class="lib"><h4>transformers: processors (no neural net)</h4>
+<pre><code>proc = Wav2Vec2Processor.from_pretrained(ckpt)
+x = proc(arrays, sampling_rate=16000,
+         return_tensors="pt", padding=True)
+x.input_values                 # (B, N)
+proc.batch_decode(pred_ids)    # ids → strings
+fe(array, sampling_rate=16000).input_features
+                               # Whisper: (B, 80, 3000)
+t5proc(text=..., audio_target=wav, sampling_rate=16000)
+                               # input_ids + labels (mel)</code></pre>
+<p>Wav2Vec2Processor = Wav2Vec2FeatureExtractor + Wav2Vec2CTCTokenizer. WhisperProcessor = WhisperFeatureExtractor + WhisperTokenizer. A wrong <code>sampling_rate</code> raises an error instead of resampling; a file path fails (pass arrays); one clip still comes back with a batch dim.</p></section>
+<section class="lib"><h4>transformers: models (neural nets)</h4>
+<pre><code>Wav2Vec2Model(...)(x).last_hidden_state   # (B, T, 768)
+Wav2Vec2ForCTC(...)(x).logits             # (B, T, vocab)
+model.freeze_feature_encoder()
+AutoModelForCTC.from_pretrained(ckpt,
+    ctc_loss_reduction="mean",
+    pad_token_id=tok.pad_token_id,
+    vocab_size=len(tok))
+whisper.generate(input_features, task="transcribe")
+t5.generate_speech(input_ids, speaker_embeddings,
+                   vocoder=vocoder)       # waveform</code></pre>
+<p>Models want a batch: <code>(B, N)</code>, never <code>(N,)</code>. <code>output_hidden_states=True</code> returns every layer, not just the last.</p></section>
+<section class="lib"><h4>transformers: training</h4>
+<pre><code>TrainingArguments + Trainer      # CTC, SpeechT5
+Seq2SeqTrainingArguments
+    + Seq2SeqTrainer             # Whisper
+predict_with_generate=True       # WER during eval
+Trainer(..., data_collator=collator)   # B4</code></pre>
+<p>The collator pads each batch; the arguments are in B4.</p></section>
+<section class="lib"><h4>PyTorch</h4>
+<pre><code>with torch.no_grad(): ...   # no gradient graph
+model.eval()                # dropout off: another job
+x.to(device); x.mean(dim=1); x.unsqueeze(1)
+x.view(x.size(0), -1)       # flatten per sample
+nn.Conv1d(in_ch, out_ch, kernel_size, stride, padding)
+F.max_pool1d(x, kernel_size=2, stride=2)
+nn.CrossEntropyLoss()       # ignore_index=-100</code></pre>
+<p>Conv1d expects <code>(B, C, L)</code>: channels before length.</p></section>
+<section class="lib"><h4>SpeechBrain: speaker embeddings</h4>
+<pre><code>from speechbrain.inference.speaker import \
+    EncoderClassifier
+enc = EncoderClassifier.from_hparams(
+    source="speechbrain/spkrec-ecapa-voxceleb")
+enc.encode_batch(wavs)  # (B, 1, 192); xvect → 512
+SpeakerRecognition.from_hparams(...) \
+    .verify_files(a, b) # cosine score, same speaker?</code></pre>
+<p>Input: raw mono waveform at 16 kHz, any length. Older code imports from <code>speechbrain.pretrained</code>.</p></section>
+<section class="lib"><h4>Whisper packages</h4>
+<pre><code>r = whisper.load_model("base").transcribe(path)
+r["segments"]  # [{"start", "end", "text"}, ...]
+
+# faster-whisper
+m = WhisperModel("large-v2", compute_type="int8")
+segs, info = m.transcribe(path, beam_size=3)
+[(s.start, s.end, s.text) for s in segs]</code></pre>
+<p><code>beam_size</code> = how many candidate transcripts are kept per step. Bigger can help; it never guarantees accuracy.</p></section>
+<section class="lib"><h4>pyannote, scikit-learn, jiwer</h4>
+<pre><code>emb = PretrainedSpeakerEmbedding(
+    "speechbrain/spkrec-ecapa-voxceleb")
+emb(wav[None])              # dim 0 = batch
+AgglomerativeClustering(n_clusters=2).fit_predict(E)
+                            # default: ward + Euclidean
+KMeans(n_clusters=2); DBSCAN(eps=0.5)  # DBSCAN: no k
+jiwer.wer(refs, hyps)       # lists are pooled
+evaluate.load("wer").compute(predictions=p,
+                             references=r)</code></pre></section>
+</div>
+</div><div class="drill" data-card="b1"></div></div>
+</article>
+
+<article class="card B" id="b2">
+<div class="ch"><span class="cid">B2</span><h3>Wav2Vec2: shapes, frames, pre-training, LID</h3><span class="chip">4/5 papers</span><span class="chip">33 marks</span><span class="chip">notebook</span></div>
+<div class="split"><div class="notes">
+<div class="sts" style="margin:4px 0 10px">
+<span class="st io">waveform <code>(B, N)</code></span><span class="ar">→</span><span class="st nn"><b>CNN feature encoder</b>7 convs, stride 320 = 20 ms</span><span class="ar">→</span><span class="st nn"><b>Transformer encoder</b>12 layers (base)</span><span class="ar">→</span><span class="st op"><b>last_hidden_state</b><code>(B, T, 768)</code></span>
+</div>
+<div class="formula">T = ⌊(N − 400) ÷ 320⌋ + 1</div>
+<ul>
+<li>Worked: 1 s = 16,000 samples → ⌊15,600 ÷ 320⌋ + 1 = 49 frames. The wav2vec 2.0 paper calls this 49 Hz.</li>
+<li>If the question says “downsamples by a factor of 320”, use N ÷ 320. If it gives N and T, the factor is N ÷ T.</li>
+<li>In <code>(B, T, H)</code>, T grows with the audio; H is fixed by the model (768 base, 1,024 large).</li>
+</ul>
+<div class="scroll"><table class="stack">
+<thead><tr><th></th><th>Wav2Vec2Model</th><th>Wav2Vec2ForCTC</th></tr></thead>
+<tbody>
+<tr><td>Returns</td><td><code>last_hidden_state (B, T, 768)</code></td><td><code>logits (B, T, vocab)</code></td></tr>
+<tr><td>Next step</td><td><code>.mean(dim=1)</code> → classifier (W5 LID)</td><td>argmax → CTC collapse → <code>batch_decode</code> (W7 ASR)</td></tr>
+</tbody></table></div>
+<h4>Pre-training in one breath</h4>
+<p>Mask spans of the CNN output, let the Transformer look both ways, then pick the true quantized vector for each masked step out of distractors (contrastive loss). Self-supervised and encoder-only: BERT’s masking idea applied to audio. Not GPT-style left-to-right, not supervised, not TTS.</p>
+<h4>The week-5 LID recipe</h4>
+<p>VoxPopuli English, Spanish, Romanian, 50 clips each, shuffled → processor → Wav2Vec2Model → mean over time → one 768-d vector per clip → CNN classifier (C1) → 3 classes. Labels remapped <code>{6: 0, 0: 1, 3: 2}</code> (ro, en, es). Chance is 33%; the Colab reached about 61–63%.</p>
+<p class="small">LID gets worse with background noise, very short clips (few frames to average) and code-switching (two languages in one clip). Balanced data helps.</p>
+</div><div class="drill" data-card="b2"></div></div>
+</article>
+
+<style>
+.ctc{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font:600 15px "JetBrains Mono",monospace;margin:8px 0}
+.ctc span{border:1.5px solid var(--line);border-radius:6px;padding:2px 7px}
+.ctc .e{color:var(--mut);border-style:dashed}
+.ctc em{font:600 14px Inter,sans-serif;font-style:normal;color:var(--mut);padding:0 4px}
+</style>
+<article class="card B" id="b3">
+<div class="ch"><span class="cid">B3</span><h3>ASR: CTC fine-tuning and Whisper</h3><span class="chip">3/5 papers</span><span class="chip">26 marks</span><span class="chip">notebook</span></div>
+<div class="split"><div class="notes">
+<div class="scroll"><table class="stack">
+<thead><tr><th></th><th>Wav2Vec2 + CTC</th><th>Whisper (seq2seq)</th></tr></thead>
+<tbody>
+<tr><td>Input</td><td>raw waveform, <code>input_values (B, N)</code></td><td>log-Mel, <code>input_features (B, 80, 3000)</code></td></tr>
+<tr><td>Body</td><td>encoder only + a linear head</td><td>encoder → decoder</td></tr>
+<tr><td>Emits</td><td>a token or blank for every 20 ms frame, all at once</td><td>the next token, one at a time</td></tr>
+<tr><td>Tokens</td><td>characters from your own vocab.json</td><td>byte-level BPE subwords</td></tr>
+<tr><td>Loss</td><td>CTC</td><td>cross-entropy, −100 ignored</td></tr>
+<tr><td>Decoder input</td><td>none</td><td>previous tokens + the encoder’s output</td></tr>
+<tr><td>Trained on</td><td>self-supervised audio, then your labelled pairs</td><td>680k hours of audio + transcripts, English-heavy</td></tr>
+</tbody></table></div>
+<h4>CTC in one picture</h4>
+<div class="ctc"><span>h</span><span>h</span><span class="e">ε</span><span>e</span><span>l</span><span>l</span><span class="e">ε</span><span>l</span><span>o</span><span>o</span><em>collapse repeats, drop ε →</em><span>hello</span></div>
+<div class="hook"><b>Hook.</b> The blank is a comma: without the ε between them, “l l” would collapse into a single l.</div>
+<ul>
+<li>In Hugging Face the CTC blank <i>is</i> the pad token (<code>blank = config.pad_token_id</code>). So the model needs <code>pad_token_id</code>, and <code>vocab_size</code> sizes its output layer.</li>
+<li>Vocab recipe (W7 Colab): unique characters with <code>set()</code> → <code>{char: id}</code> → the space becomes “|” → add [UNK] and [PAD] → vocab.json → Wav2Vec2CTCTokenizer → wrap with the feature extractor in a Wav2Vec2Processor.</li>
+<li>Padded labels become −100, so the loss skips them.</li>
+<li>Tiny dataset: <code>model.freeze_feature_encoder()</code>, to avoid catastrophic forgetting.</li>
+<li>Characters vs BPE: a tiny vocabulary that can spell any word, at the price of much longer output sequences.</li>
+<li>Whisper’s objective is named sequence-to-sequence. Its decoder reads previous tokens: the true ones in training (teacher forcing), its own at inference.</li>
+<li>End-to-end workflow (2025 T1): load dataset → audio to arrays → tokenize transcripts → train on (speech, text) pairs. No MFCC step, no phoneme classifier.</li>
+<li>Stronger starting checkpoints named in the lecture: XLS-R, MMS, HuBERT, data2vec, IITM’s Indian-language Wav2Vec2.</li>
+</ul>
+</div><div class="drill" data-card="b3"></div></div>
+</article>
+
+<article class="card B" id="b4">
+<div class="ch"><span class="cid">B4</span><h3>TrainingArguments and data collators</h3><span class="chip">4/5 papers</span><span class="chip">24 marks</span></div>
+<div class="split"><div class="notes">
+<div class="formula">effective batch = per_device_train_batch_size × gradient_accumulation_steps × GPUs</div>
+<p>Memory follows the per-device batch only. Worked: the W8 TTS Colab used 8 × 4 = 32.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Argument</th><th>What it does</th><th>W7 ASR Colab</th></tr></thead>
+<tbody>
+<tr><td><code>learning_rate</code> + <code>warmup_steps</code></td><td>LR climbs linearly from 0 over the warmup, then decays (linear by default)</td><td>1e-4 · 1000</td></tr>
+<tr><td><code>eval_strategy="steps"</code> + <code>eval_steps</code></td><td>evaluate every n steps (older name: evaluation_strategy)</td><td>500</td></tr>
+<tr><td><code>save_steps</code> / <code>save_strategy="epoch"</code></td><td>checkpoint every n steps / at each epoch’s end, into output_dir</td><td>1000</td></tr>
+<tr><td><code>save_total_limit</code></td><td>keep at most n checkpoints; the best survives with load_best_model_at_end</td><td>2</td></tr>
+<tr><td><code>fp16=True</code></td><td>mixed precision: faster and lighter on Tensor-Core GPUs</td><td>on</td></tr>
+<tr><td><code>group_by_length=True</code></td><td>put similar lengths in a batch, so less padding</td><td>on</td></tr>
+<tr><td><code>gradient_checkpointing</code></td><td>less activation memory, slower steps</td><td>off</td></tr>
+<tr><td><code>num_train_epochs</code> / <code>max_steps</code></td><td>passes over the data / a fixed step count that overrides epochs</td><td>7 · —</td></tr>
+</tbody></table></div>
+<p class="small">Steps per epoch = ceil(samples ÷ effective batch), so a total is never “exactly N ÷ 8 × 7” once rounding, accumulation or extra GPUs enter.</p>
+<h4>Three collators side by side</h4>
+<div class="scroll"><table class="stack">
+<thead><tr><th></th><th>CTC (Wav2Vec2)</th><th>Seq2seq (Whisper)</th><th>TTS (SpeechT5)</th></tr></thead>
+<tbody>
+<tr><td>Pads</td><td>raw audio + character labels</td><td>token labels (log-Mel is already 80 × 3000)</td><td>text ids + log-mel labels</td></tr>
+<tr><td>Label padding</td><td>−100</td><td>−100</td><td>−100</td></tr>
+<tr><td>Extra</td><td>—</td><td>drops a leading start token</td><td>trims targets to a multiple of r = 2; attaches speaker embeddings</td></tr>
+</tbody></table></div>
+<p class="small">None of them resample audio, compute features or create speaker embeddings: that all happens earlier, in <code>dataset.map</code>.</p>
+<div class="hook"><b>Hook.</b> The collator is the packer: one box size per batch (the longest item), and an “ignore me” sticker (−100) on every bit of filler in the labels.</div>
+</div><div class="drill" data-card="b4"></div></div>
+</article>
+</div>
+
+<section class="tierband C" id="tierC"><div class="wrap"><h2>Tier C · Multi-step or rare: do these last</h2><p>CNN shapes are worth 16 marks but need a chain of steps; the rest are rarer questions with traps. Three cards, 12 drills, 30 of the 250 marks.</p></div></section>
+<div class="wrap">
+
+<style>
+.shapes{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font:13.5px "JetBrains Mono",monospace;margin:8px 0}
+.shapes span{background:var(--code);border-radius:7px;padding:4px 8px;white-space:nowrap}
+.shapes em{font:600 13px Inter,sans-serif;font-style:normal;color:var(--mut)}
+</style>
+<article class="card C" id="c1">
+<div class="ch"><span class="cid">C1</span><h3>CNN shape chains</h3><span class="chip">3/5 papers</span><span class="chip">16 marks</span><span class="chip">multi-step</span></div>
+<div class="split"><div class="notes">
+<div class="formula">L_out = ⌊(L_in + 2p − k) ÷ s⌋ + 1</div>
+<p>Pad both ends, slide a window of k, hop by s, count the stops. Pooling uses the same formula with p = 0 and stride = kernel by default.</p>
+<ul>
+<li>Same length: s = 1 and p = (k − 1) ÷ 2, so k3 with p1, or k5 with p2.</li>
+<li>Shorter: bigger stride, bigger kernel, less padding, bigger pool. Longer: more padding. No change: in_channels, out_channels.</li>
+<li>Channels chain: each layer’s in_channels equals the previous out_channels. Conv1d takes <code>(B, C, L)</code>; Conv2d is for images.</li>
+<li>Parameters: Conv1d = (k × C_in + 1) × C_out, since kernel depth always equals C_in. Linear = (in + 1) × out.</li>
+</ul>
+<h4>The week-5 classifier, worked on a length-400 input</h4>
+<div class="shapes"><span>(B, 1, 400)</span><em>conv1 1→128, k3 p1</em><span>(B, 128, 400)</span><em>pool 2</em><span>(B, 128, 200)</span><em>conv2 128→256</em><span>(B, 256, 200)</span><em>pool 2</em><span>(B, 256, 100)</span><em>flatten</em><span>(B, 25600)</span><em>fc1</em><span>(B, 128)</span><em>fc2</em><span>(B, 3)</span></div>
+<div class="trap"><b>Trap.</b> in_channels is 1, not 768. The notebook feeds the 768-d mean vector as a one-channel sequence of length 768 (<code>features.unsqueeze(1)</code>), so the convolution slides over feature dimensions, not over time. The lecture said “input 256”; the code says 1.</div>
+</div><div class="drill" data-card="c1"></div></div>
+</article>
+
+<article class="card C" id="c2">
+<div class="ch"><span class="cid">C2</span><h3>Diarization: debugging and clustering details</h3><span class="chip">3/5 papers</span><span class="chip">9 marks</span></div>
+<div class="split"><div class="notes">
+<div class="scroll"><table class="stack">
+<thead><tr><th>You see (text is correct)</th><th>Look at</th><th>Rule out</th></tr></thead>
+<tbody>
+<tr><td>Labels flip mid-sentence</td><td>segments too short for a stable embedding; timestamps not lined up with speaker turns</td><td>ASR mistakes; “random labels”</td></tr>
+<tr><td>One person spread over several labels</td><td>a voice that changes pitch, tone or emotion scatters its embeddings; too many clusters would also split</td><td>too few clusters (that merges people); sampling-rate trouble in Whisper</td></tr>
+<tr><td>Two people under one label</td><td>too few clusters, or very similar voices</td><td>—</td></tr>
+</tbody></table></div>
+<div class="scroll"><table class="stack">
+<thead><tr><th></th><th>Cosine similarity</th><th>Cosine distance</th><th>Euclidean</th></tr></thead>
+<tbody>
+<tr><td>Formula</td><td>x·y ÷ (‖x‖‖y‖)</td><td>1 − similarity</td><td>‖x − y‖</td></tr>
+<tr><td>Same speaker</td><td>near 1</td><td>near 0</td><td>small</td></tr>
+<tr><td>Vector length</td><td>ignored</td><td>ignored</td><td>matters</td></tr>
+</tbody></table></div>
+<p>AHC in the lecture: 7 segments → 7 × 6 ÷ 2 = 21 pair distances → merge the closest, recompute, repeat → stop at 2 clusters.</p>
+<p>Linkage is how far apart two clusters are: single (closest pair), complete (farthest pair), average (mean pair), ward (smallest rise in spread; Euclidean only; scikit-learn’s default).</p>
+<p>Stereo input: <code>torchaudio.load</code> keeps both channels, <code>(2, N)</code>. Average to mono first with <code>wav.mean(dim=0, keepdim=True)</code> or ffmpeg <code>-ac 1</code>.</p>
+<div class="trap"><b>Lecture slips.</b> “Cosine distance: big means close” describes cosine similarity. The lecture explains clustering with cosine, but the notebook’s <code>AgglomerativeClustering(n_clusters=2)</code> runs ward + Euclidean.</div>
+</div><div class="drill" data-card="c2"></div></div>
+</article>
+
+<article class="card C" id="c3">
+<div class="ch"><span class="cid">C3</span><h3>Building a character vocabulary with map()</h3><span class="chip">1/5 papers</span><span class="chip">5 marks</span><span class="chip">tricky</span></div>
+<div class="split"><div class="notes">
+<ul>
+<li>Without <code>batched=True</code>, <code>map</code> ignores <code>batch_size</code> and calls the function once per row, so <code>batch["text"]</code> is a single string.</li>
+<li>The function returns <code>{"vocab": [vocab]}</code>, so each row stores a list wrapping that row’s characters. You need <code>v[0]</code> to reach them.</li>
+<li>Each row is unique on its own; joining the rows brings duplicates back until you <code>set()</code> again.</li>
+<li>Count by hand: write each sentence’s distinct characters, space included, then merge.</li>
+<li>Course recipe: <code>batched=True, batch_size=-1</code> (all text in one call) → <code>set</code> → <code>{c: i}</code> → “ ” becomes “|” → add [UNK] and [PAD].</li>
+</ul>
+</div><div class="drill" data-card="c3"></div></div>
+</article>
+</div>
+
+<style>
+.keys td:first-child{font-weight:600}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30em),1fr));gap:0 30px;counter-reset:r;margin-top:10px}
+.recap p{margin:0;padding:9px 0 9px 2.2em;border-bottom:1px solid var(--line);position:relative;font-size:15px}
+.recap p::before{counter-increment:r;content:counter(r);position:absolute;left:0;top:8px;font:700 16px "Space Grotesk",sans-serif;color:var(--A)}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut);padding-block:20px 34px}
+</style>
+<section class="sec nb" id="keys"><div class="wrap">
+<h2>Key vs truth: where the official answer is loose</h2>
+<p class="lead">The key rewards the best of the options given. Know both, then pick the least wrong.</p>
+<div class="scroll"><table class="stack keys">
+<thead><tr><th>Where</th><th>Key said</th><th>Actually</th><th>In the exam</th></tr></thead>
+<tbody>
+<tr><td>Does Wav2Vec2Processor handle text?</td><td>2025 T1 Q185: “only works with speech data, not text labels”. 2025 T3 Q209: “handles feature extraction and tokenization”.</td><td>It bundles Wav2Vec2FeatureExtractor and Wav2Vec2CTCTokenizer, so both.</td><td>“What does it do?” → both. “Why build Wav2Vec2CTCTokenizer separately?” → the speech-only option; the real reason is your own vocab.json.</td></tr>
+<tr><td>Whisper decoder input</td><td>2026 T2 Q12: “tokens predicted up to the previous time step during inference”.</td><td>Training feeds the true previous tokens (teacher forcing).</td><td>Pick “previous tokens”. Log-Mel is the encoder’s input.</td></tr>
+<tr><td>3.5 s at “factor 320”</td><td>2025 T3 Q213: 175.</td><td>The exact conv arithmetic gives 174.</td><td>Use the question’s own factor.</td></tr>
+<tr><td>Effective batch of 64</td><td>2025 T3 Q211 also ticks <code>gradient_checkpointing=True</code>.</td><td>Checkpointing only frees memory.</td><td>Tick it when the stem says “could help”.</td></tr>
+<tr><td>“Both collators pad input_values”</td><td>2025 T2 Q341: true.</td><td>The TTS collator pads text ids; audio features are its labels.</td><td>Read it as “both pad dynamically”.</td></tr>
+<tr><td>SpeechT5 fine-tuning input</td><td>2025 T1 Q197: text + speaker embeddings.</td><td>Labels are target log-mel spectrograms.</td><td>Inputs are not labels.</td></tr>
+<tr><td>Revision notebook, TTS</td><td>“Give the speaker embedding to the vocoder.”</td><td>It goes into SpeechT5; the vocoder sees only the mel.</td><td>—</td></tr>
+<tr><td>Revision notebook, WER table</td><td>The missing “mat” is labelled I.</td><td>It is a deletion. The (1 + 0 + 1) ÷ 6 line is right.</td><td>—</td></tr>
+<tr><td>Lectures 5–7</td><td>“Cosine distance, big means close”; clustering explained with cosine.</td><td>That is cosine similarity; distance = 1 − similarity. The notebook clusters with ward + Euclidean.</td><td>—</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="sec nb" id="recap"><div class="wrap">
+<h2>Last 10 minutes</h2>
+<div class="recap">
+<p>samples = sr × s · seconds = len ÷ sr · librosa’s default sr is 22,050.</p>
+<p>Wav2Vec2: 16,000 samples → 49 frames (÷ 320, 20 ms) × 768. Given a factor, use N ÷ factor.</p>
+<p>WER = (S + D + I) ÷ reference words. Align first. jiwer pools lists.</p>
+<p>floats = items × dim · bytes = floats × 4 · MB = bytes ÷ 1024².</p>
+<p>Conv1d: ⌊(L + 2p − k) ÷ s⌋ + 1 · pool(2, 2) halves · k3 p1 and k5 p2 keep length · fc1 = channels × final length.</p>
+<p>Diarization = VAD → embed → similarity → cluster (+ Whisper text and timestamps, then align). Never TTS, LID or NER.</p>
+<p>x-vector 512 (TTS) · ECAPA 192 (diarization) · mono, 16 kHz, any length → fixed size.</p>
+<p>Processor = feature extractor + tokenizer: no neural net, no resampling, no file paths, adds the batch dim.</p>
+<p>CTC: the blank aligns frames to letters · HF blank = pad id · padded labels −100 · vocab: set → “|” → [UNK], [PAD].</p>
+<p>Whisper: seq2seq · log-Mel 80 × 3000 → encoder · previous tokens → decoder · int8 = quantized weights.</p>
+<p>TTS: text + 512-d x-vector → SpeechT5 (r = 2) → mel → HiFi-GAN → waveform. The vocoder is mostly language-agnostic.</p>
+<p>Effective batch = per-device × accumulation · warmup ramps 0 → lr · group_by_length cuts padding · save_total_limit caps checkpoints.</p>
+</div>
+</div></section>
+
+<footer><div class="wrap">
+<p>Built from the official keys of the five Quiz 2 papers (2025 T1, T2, T3; 2026 T1, T2), the DLP_Speech_Week_5_8 revision notebook and the course’s 18 speech lectures. The four text dumps were other exam shifts of the same papers, and the two “Q2_” PDFs repeat 2026 T1 and T2, so each question is counted once. The 2025 T3 Q214 key is cut off in its PDF; that answer is computed here. Your progress is saved only in this browser.</p>
+</div></footer>
+
+<script>
+{
+/*Q-START*/
+const Q=[
+{id:'a1-1',card:'a1',t:'mcq',src:'2025T3 Q201 · 2026T1 Q16 · 2026T2 Q19',
+q:`A TTS system runs an acoustic model (Tacotron2, FastSpeech, or SpeechT5 in the course) and then a vocoder such as HiFi-GAN. What does the vocoder do?`,
+o:[`Converts the input text into a phoneme sequence (G2P)`,`Predicts how many frames each phoneme should last`,`Turns the mel spectrogram into a time-domain waveform`,`Extracts a speaker embedding from a reference recording`],a:2,
+e:`<p>The acoustic model makes the mel spectrogram; the vocoder makes it audible. G2P is the lexicon or phonemizer, durations come from FastSpeech’s duration predictor, and speaker embeddings come from SpeechBrain’s x-vector model.</p><p>Asked three times, same answer every time.</p>`},
+{id:'a1-2',card:'a1',t:'mcq',x:'variation',src:'2026T1 Q5 + the notebook’s slip',
+q:`In SpeechT5 text-to-speech, where do <code>speaker_embeddings</code> go, and what do they control?`,
+o:[`Into the HiFi-GAN vocoder, setting the voice while mel becomes audio`,`Into SpeechT5’s decoder, setting the voice of the predicted spectrogram`,`Into the text encoder, translating the text into the speaker’s language`,`Into the processor, removing background noise from the reference clip`],a:1,
+e:`<p><code>model.generate_speech(input_ids, speaker_embeddings, vocoder=vocoder)</code>: the embedding is an input of SpeechT5 itself (it joins the decoder’s pre-net). The vocoder only ever sees the mel spectrogram.</p><p>2026 T1’s key: speaker embeddings “define the specific vocal characteristics (voice identity)”. The revision notebook’s “give it to vocoder” is the slip this targets.</p>`},
+{id:'a1-3',card:'a1',t:'mcq',src:'2026T1 Q2 · 2026T2 Q9',
+q:`<code>outputs.last_hidden_state</code> has shape <code>(batch_size, sequence_length, hidden_size)</code>. For language identification you apply mean pooling over <code>dim=1</code>. Why?`,
+o:[`To lower the sampling rate so standard layers can accept the audio`,`To keep only the frames with the strongest amplitude peaks`,`To undo the CNN encoder and bring the data back to the time domain`,`To turn a variable-length run of frame vectors into one fixed-length vector`],a:3,
+e:`<p>dim=1 is time. <code>(B, T, 768) → (B, 768)</code> whatever T is, so every clip fits the same classifier.</p><p>2026 T2 asked the fill-in <code>last_hidden_state.____(dim=1)</code>: <b>mean</b>. Sum grows with clip length, max keeps one peak per dimension, and flatten keeps T × 768 values, which is not a fixed size.</p>`},
+{id:'a1-4',card:'a1',t:'mcq',src:'2025T1 Q186 · 2025T3 Q203',
+q:`<code>logits = model(input_values).logits</code> with a Wav2Vec2ForCTC model. What do the logits hold?`,
+o:[`Unnormalized scores for every vocabulary token, blank included, per time step`,`Softmax probabilities for every vocabulary token, blank included, per time step`,`Unnormalized scores for every phoneme of the language, per time step`,`Softmax probabilities over the possible speaker identities, per clip`],a:0,
+e:`<p>Logits come before softmax, so they are not probabilities. The head scores the tokenizer’s vocabulary (characters plus blank/pad), not phonemes: CTC fine-tuning skips phonemes. Shape <code>(B, T, vocab_size)</code>.</p>`},
+{id:'a1-5',card:'a1',t:'mcq',src:'2025T2 Q345',
+q:`<pre><code>inputs = processor(sample_audio, sampling_rate=16000, return_tensors="pt")
+with torch.no_grad():
+    features = model(inputs["input_values"]).last_hidden_state   # (1, 49, 768)</code></pre>What is the Wav2Vec2Processor’s main job here?`,
+o:[`Convert the waveform into a sequence of contextualized hidden states`,`Normalize the waveform and return it as a padded, batched tensor`,`Resample the audio from its native rate down to 16,000 Hz`,`Tokenize the audio into discrete units, like a text tokenizer`],a:1,
+e:`<p>Processor = feature extractor (+ tokenizer), no neural net. Contextual hidden states are the model’s output. It does not resample: a <code>sampling_rate</code> other than 16,000 raises an error, so resample earlier with <code>cast_column(Audio(16000))</code> or <code>librosa.load(sr=16000)</code>.</p>`},
+{id:'a1-6',card:'a1',t:'mcq',src:'2026T1 Q4',
+q:`Fine-tuning Whisper with Hugging Face transformers: what is <code>WhisperProcessor</code>?`,
+o:[`A standalone model that transcribes audio before the main model runs`,`A utility that resamples raw audio to 16,000 Hz inside dataset.map()`,`A wrapper bundling WhisperFeatureExtractor and WhisperTokenizer`,`A loss function that scores WER between audio features and labels`],a:2,
+e:`<p>Same pattern as Wav2Vec2Processor: processor = feature extractor + tokenizer. WhisperFeatureExtractor makes the log-Mel <code>input_features</code> (80 × 3000); WhisperTokenizer maps text to ids and back. WER is a metric (jiwer, evaluate), never the training loss.</p>`},
+{id:'a1-7',card:'a1',t:'mcq',src:'2025T3 Q200',
+q:`In an embedding-based diarization pipeline, what does Agglomerative Clustering do?`,
+o:[`Repeatedly merges the closest segment embeddings until k clusters remain`,`Transcribes each audio segment into text, the way Whisper does`,`Extracts a 512-dimensional x-vector from each audio segment`,`Finds the non-speech regions and discards them before embedding`],a:0,
+e:`<p>Bottom-up: every segment starts as its own cluster; merge the closest pair; repeat until <code>n_clusters</code>, the known speaker count (2 in the interview demo). Transcribing is Whisper, embedding is the x-vector or ECAPA model, discarding silence is VAD.</p>`},
+{id:'a1-8',card:'a1',t:'mcq',src:'2026T2 Q10',
+q:`faster-whisper: <code>WhisperModel(whisper_model, compute_type="int8")</code>. What does <code>compute_type="int8"</code> do?`,
+o:[`Restricts transcription to audio chunks of 8 seconds`,`Reads the input audio as an 8-bit WAV file`,`Limits language detection to the 8 most common languages`,`Quantizes the model weights to 8-bit integers to save memory`],a:3,
+e:`<p>compute_type sets the number format the model computes in: int8, float16, float32. int8 is quantization: far less GPU/CPU memory for a small accuracy loss. Every wrong option reads the “8” literally.</p>`},
+{id:'a1-9',card:'a1',t:'mcq',src:'2026T1 Q3 · 2026T1 Q10',
+q:`You only extract hidden states from Wav2Vec2Model (with <code>output_hidden_states=True</code>). What is the most efficient way to make PyTorch skip gradient computation?`,
+o:[`Call <code>model.train()</code> before passing the audio in`,`Wrap the extraction in a <code>with torch.no_grad():</code> block`,`Loop over layers setting <code>requires_grad=False</code> before each pass`,`Apply <code>torch.squeeze()</code> to the output tensor`],a:1,
+e:`<p><code>torch.no_grad()</code> stops recording the graph: less memory, faster. <code>model.train()</code> does the opposite job (dropout on). <code>model.eval()</code> switches dropout and batch-norm behaviour but still tracks gradients. A requires_grad loop works but is clumsy; squeeze only drops size-1 dimensions.</p><p>2026 T1 Q10 also listed <code>torch.no_grad()</code> as a recommended diarization practice.</p>`},
+{id:'a1-10',card:'a1',t:'mcq',src:'2026T1 Q17 (options rewritten)',
+q:`Why resample a reference recording to 16,000 Hz before extracting its speaker embedding for SpeechT5?`,
+o:[`16 kHz is the highest frequency humans can hear`,`Higher rates would make the embedding longer than 512`,`The embedding model was trained on 16 kHz audio`,`Python can’t process audio sampled above 16 kHz`],a:2,
+e:`<p>Match the training rate: Wav2Vec2, Whisper, ECAPA, the x-vector model and SpeechT5 were all trained on 16 kHz. The embedding size is fixed by the model (x-vector 512, ECAPA 192), not by the input rate. Humans hear up to about 20 kHz; 16 kHz sampling keeps up to 8 kHz, enough for speech.</p>`},
+
+{id:'a2-1',card:'a2',t:'num',lo:0.39,hi:0.41,k:'0.40',src:'2026T2 Q8',
+q:`Reference: “the quick brown fox jumps over the lazy black dog”<br>Prediction: “the fast brown fox jumped over lazy black dog today”<br>WER, to two decimals?`,
+e:`<p>Align: quick → fast (S), jumps → jumped (S), the second “the” missing (D), “today” extra (I). 4 errors ÷ 10 reference words = <b>0.40</b>.</p><p>Comparing slot by slot gives 6 ÷ 10 = 0.60: same length, yet a D and an I hide inside.</p>`},
+{id:'a2-2',card:'a2',t:'num',lo:0.495,hi:0.505,k:'0.50',src:'2025T1 Q183',
+q:`<pre><code>from jiwer import wer
+ground_truth = ["hello world", "this is a test"]
+predictions  = ["hello word", "this test"]
+error = wer(ground_truth, predictions)
+print(f"WER: {error:.2f}")</code></pre>What number is printed?`,
+e:`<p>jiwer pools the list: errors 1 (world → word, S) + 2 (“is”, “a”: D) = 3, over 2 + 4 = 6 reference words → <b>0.50</b>. Pooling and averaging per sentence agree here only because both sentences score 0.5.</p>`},
+{id:'a2-3',card:'a2',t:'num',lo:0.55,hi:0.59,k:'0.57 (the key accepted 0.55–0.59)',src:'2025T2 Q343',
+q:`<pre><code>ground_truth = "i like to eat apples and bananas"
+prediction = "i like eating apple and banana"
+print(wer(ground_truth, prediction))</code></pre>WER, to two decimals?`,
+e:`<p>7 reference words. to → eating (S), eat (D), apples → apple (S), bananas → banana (S): 4 ÷ 7 = <b>0.57</b>. Aligning “to” as D and eat → eating as S also gives 4. A plural or tense change is a whole substitution.</p>`},
+
+{id:'a3-1',card:'a3',t:'msq',src:'2026T2 Q3 · 2025T1 Q191 · 2025T3 Q207 · 2026T1 Q8',
+q:`You build speaker-attributed transcription: Whisper for recognition and timestamps, ECAPA-TDNN for speaker embeddings, SpeechBrain to tie it together. Which subtasks are necessary?`,
+o:[`Voice activity detection / segmentation`,`Language identification of each segment`,`Speech recognition with timestamp generation`,`Speaker embedding extraction`,`Text-to-speech synthesis of each turn`,`Similarity scoring and speaker clustering`,`Part-of-speech tagging of the transcript`,`Aligning and merging segments by speaker`],a:[0,2,3,5,7],
+e:`<p>“Who said what” needs both halves: Whisper’s text and timestamps, then VAD, embeddings, similarity and clustering, then alignment to stitch speakers onto the text.</p><p>Scope matters: for plain “who spoke when” (2025 T1 Q191), speech-to-text was marked <b>not</b> essential. LID, TTS, POS tagging and NER belong to other tasks every time.</p>`},
+{id:'a3-2',card:'a3',t:'msq',src:'2026T1 Q9 · 2025T1 Q190',
+q:`Which are legitimate ways to use Whisper inside a diarization pipeline?`,
+o:[`As the clustering algorithm that groups speaker embeddings`,`As the ASR backend that transcribes each speaker turn`,`As the extractor of speaker embeddings`,`To supply timestamps for aligning speaker turns`,`As a complete diarizer that labels speakers by itself`],a:[1,3],
+e:`<p>Whisper knows <i>what</i> and <i>when</i>, never <i>who</i>. Embeddings come from ECAPA or x-vectors; grouping comes from agglomerative clustering or k-means. In 2025 T1’s faster-whisper code, “performs speaker diarization” was a wrong option.</p>`},
+{id:'a3-3',card:'a3',t:'msq',src:'2026T1 Q10',
+q:`Implementing diarization with SpeechBrain and PyTorch. Which practices are recommended?`,
+o:[`Move the models to the GPU with <code>.to(device)</code>`,`Feed raw text tokens to the speaker encoder`,`Normalize audio waveforms before the embedding model`,`Extract embeddings for many segments in batches`,`Run inference inside <code>torch.no_grad()</code>`],a:[0,2,3,4],
+e:`<p>Four of five are standard inference hygiene. The speaker encoder hears audio only; text never goes in.</p>`},
+{id:'a3-4',card:'a3',t:'msq',src:'2026T2 Q4',
+q:`Feeding audio to the pretrained <code>speechbrain/spkrec-ecapa-voxceleb</code> model. Which statements about its expected input are true?`,
+o:[`It was trained on single-channel (mono) recordings`,`You must compute MFCCs or filterbanks yourself before calling it`,`It expects audio sampled at 16 kHz`,`It accepts any utterance length and returns a fixed-size embedding`],a:[0,2,3],
+e:`<p>The model computes its own filterbank features; you pass the raw waveform. Pooling over time makes the output a fixed 192 values for any length: the lecture’s “the embedding averages the segment, so duration doesn’t matter”.</p>`},
+
+{id:'a4-1',card:'a4',t:'msq',src:'2025T1 Q192 · 2025T3 Q210 · 2025T1 Q197',
+q:`Which are true about <code>SpeechT5ForTextToSpeech</code>?`,
+o:[`HiFi-GAN is an integrated, mandatory part of its architecture`,`It is an encoder-decoder Transformer`,`It was pre-trained only on text, the way BERT was`,`It needs the text plus a speaker embedding to speak in a given voice`,`During training its decoder input is compressed by a factor of 2`,`Once fine-tuned it outputs the raw waveform, so no vocoder is needed`],a:[1,3,4],
+e:`<p>Reduction factor r = 2: the decoder predicts two mel frames per step, so it reads every second frame. The output is a mel spectrogram; SpeechT5HifiGan is a separate model passed as <code>vocoder=</code>. SpeechT5 was pre-trained on speech and text together.</p><p>2025 T1 Q197 asked the “primary input for fine-tuning”: a combination of text and speaker embeddings.</p>`},
+{id:'a4-2',card:'a4',t:'msq',src:'2025T2 Q342 · 2025T1 Q198',
+q:`You fine-tune SpeechT5 TTS on a new, low-resource, non-English language. Which statements hold?`,
+o:[`Building new speaker embeddings with an x-vector model trained on the target language is not mandatory`,`Converting every sentence to uppercase is needed for good accuracy on a new language`,`If the tokenizer lacks the language’s characters, mapping them or converting text to phonemes is a valid step`,`A speaker embedding must still be supplied at inference`,`The transformer hidden size has to grow so the model can hold the new language`,`microsoft/speecht5_hifigan can usually be reused, since vocoders are fairly language-agnostic`],a:[0,2,3,5],
+e:`<p>2025 T2 (5 marks) had 4 of 5 true. 2025 T1 also accepted “speaker embeddings that include multiple dialects”. The course’s Dutch run mapped à, ç, è, ë, í, ï, ö, ü to plain letters, because unseen characters make the model “go berserk”. The hidden size is fixed by the pretrained checkpoint.</p>`},
+{id:'a4-3',card:'a4',t:'mcq',src:'2025T3 Q204',
+q:`What lets FastSpeech run faster and more robustly than autoregressive Tacotron2?`,
+o:[`It pairs the acoustic model with a more powerful HiFi-GAN vocoder`,`It skips the mel spectrogram and predicts the raw waveform directly`,`A duration predictor and length regulator let it make all frames in parallel`,`It uses a much deeper Transformer encoder to understand the text`],a:2,
+e:`<p>The length regulator copies each phoneme’s vector as many times as its predicted duration, so every mel frame is produced at once: no frame-by-frame loop and no attention slips that skip or repeat words. “More powerful” and “much deeper” are the vague-superlative options that lost every time.</p>`},
+
+{id:'a5-1',card:'a5',t:'num',lo:1536000,hi:1536000,k:'1,536,000',src:'2025T2 Q344',
+q:`<code>speechbrain/spkrec-xvect-voxceleb</code> gives 512-dimensional speaker embeddings. A script stores one embedding per segment for 150 speakers with an average of 20 segments each, all in one NumPy array. How many floating-point values does the array hold?`,
+e:`<p>150 × 20 = 3,000 segments × 512 = <b>1,536,000</b>.</p>`},
+{id:'a5-2',card:'a5',t:'num',lo:5.8,hi:6,k:'6 (5.86 rounded)',src:'2025T3 Q214',
+q:`A diarization script keeps 15 segments on average for each of 200 speakers, each a 512-dimensional float32 embedding (4 bytes per value). Total memory in MB (1 MB = 1024² bytes), to the nearest integer?`,
+e:`<p>200 × 15 = 3,000 vectors × 512 = 1,536,000 floats × 4 = 6,144,000 bytes ÷ 1,048,576 = 5.86 → <b>6</b>. This paper’s key is cut off in the PDF, so the number is computed.</p><p>Same 3,000 segments as the previous drill: 1,536,000 floats twice.</p>`},
+{id:'a5-3',card:'a5',t:'num',lo:65536,hi:65536,k:'65,536',src:'2026T2 Q7',
+q:`A language-ID model covers 40 languages with 1,000 clips per language, all resampled to 16 kHz. Its Transformer encoder outputs a 1,024-dimensional embedding per clip. One mini-batch of 64 clips is stacked into <code>(batch_size, embedding_dimension)</code>. How many values are in that tensor?`,
+e:`<p>Only the tensor’s own shape counts: 64 × 1,024 = <b>65,536</b>. The 40 languages, 1,000 clips and 16 kHz are decoys.</p>`},
+
+{id:'a6-1',card:'a6',t:'num',lo:280,hi:280,k:'280',src:'2026T1 Q6',
+q:`<pre><code>dataset = load_dataset("facebook/voxpopuli", "en", split="train")</code></pre>Assume <code>dataset[0]["audio"]["sampling_rate"]</code> is 48,000 and <code>len(dataset[0]["audio"]["array"])</code> is 13,440,000. Duration in seconds?`,
+e:`<p>13,440,000 ÷ 48,000 = <b>280</b> s.</p>`},
+{id:'a6-2',card:'a6',t:'mcq',src:'2025T3 Q205',
+q:`A 5-second clip recorded at 44.1 kHz is downsampled to 22.05 kHz. What happens to its number of samples?`,
+o:[`It stays the same`,`It is halved`,`It doubles`,`It becomes one quarter`],a:1,
+e:`<p>220,500 → 110,250. The clip still lasts 5 s; only the samples per second changed.</p>`},
+{id:'a6-3',card:'a6',t:'num',x:'variation',lo:176400,hi:176400,k:'176,400',src:'variation of 2026T2 Q6 + the notebook',
+q:`An 8-second WAV recorded at 16 kHz (128,000 samples) is loaded with <code>array, sr = librosa.load(path)</code>, no <code>sr</code> argument. What is <code>len(array)</code>?`,
+e:`<p>librosa’s default <code>sr</code> is 22,050, so it resamples: 8 × 22,050 = <b>176,400</b>. The notebook’s trumpet clip printed sr = 22050 for the same reason. Pass <code>sr=16000</code>, or <code>sr=None</code> to keep the file’s rate.</p>`},
+
+{id:'b1-1',card:'b1',t:'mcq',src:'2025T1 Q181',
+q:`<pre><code>processor = Wav2Vec2Processor.from_pretrained("facebook/wav2vec2-base-960h")
+sample_audio = {"array": torch.randn(12000), "sampling_rate": 16000}
+inputs = processor(sample_audio["array"], sampling_rate=16000,
+                   return_tensors="pt", padding=True)
+print(inputs["input_values"].shape)</code></pre>What is printed?`,
+o:[`(1, 16000)`,`(1, X), where X depends on the model`,`(1, 12000)`,`An error: the processor rejects PyTorch tensors`],a:2,
+e:`<p>The processor never stretches audio to 16,000 samples: <code>sampling_rate=16000</code> only declares (and checks) the rate. One clip gets a batch dimension of 1, and <code>padding=True</code> pads to the longest clip in the batch, which is itself. Normalizing changes values, not shape.</p>`},
+{id:'b1-2',card:'b1',t:'mcq',x:'quick',src:'2025T1 Q182',
+q:`<pre><code>processor = Wav2Vec2Processor.from_pretrained("facebook/wav2vec2-large-960h")
+input_values = processor("audio.wav", return_tensors="pt",
+                         sampling_rate=16000).input_values</code></pre>What is the main mistake?`,
+o:[`<code>return_tensors="pt"</code> should be <code>"np"</code>`,`<code>input_values</code> should be taken as <code>.input_values[0]</code>`,`<code>sampling_rate</code> belongs in <code>from_pretrained()</code>, not the call`,`The processor takes arrays of samples, not audio file paths`],a:3,
+e:`<p>Load first (<code>librosa.load</code>, <code>torchaudio.load</code> or a datasets Audio column), then pass the array. “pt” is right for PyTorch, and <code>sampling_rate</code> is a call-time argument.</p>`},
+{id:'b1-3',card:'b1',t:'mcq',src:'2025T2 Q340',
+q:`<pre><code>processor = Wav2Vec2Processor.from_pretrained("facebook/wav2vec2-base-960h")
+model = Wav2Vec2ForCTC.from_pretrained("facebook/wav2vec2-base-960h")
+input_values = torch.randn(16000)   # 1 second of fake audio
+logits = model(input_values).logits</code></pre>What is the primary issue?`,
+o:[`The input lacks a batch dimension: (16000,) instead of (1, 16000)`,`The model accepts only NumPy arrays, not torch.Tensor inputs`,`The processor must run after the model to decode the output`,`The model can’t run on a CPU and must be moved to a GPU`],a:0,
+e:`<p>Fix with <code>input_values.unsqueeze(0)</code>, or pass the audio through the processor, which adds the batch dimension. Decoding with <code>processor.batch_decode</code> is a later step, not the bug.</p>`},
+{id:'b1-4',card:'b1',t:'blk',src:'2026T1 Q11–13',
+q:`Whisper ASR for Assamese. Fill the blanks so audio is resampled, features are extracted and labels are encoded.<pre><code>dataset["train"] = load_dataset("SPRINGLab/w2v-exercise", split="train")
+dataset = dataset.___A___("audio", Audio(sampling_rate=16000))
+
+model_id = "openai/whisper-tiny"
+feature_extractor = WhisperFeatureExtractor.from_pretrained(model_id)
+tokenizer = ___B___.from_pretrained(model_id, language="Assamese", task="transcribe")
+
+def prepare_dataset(batch):
+    audio = batch["audio"]
+    batch["input_features"] = ___C___(audio["array"],
+        sampling_rate=audio["sampling_rate"]).input_features[0]
+    batch["labels"] = tokenizer(batch["sentence"]).input_ids
+    return batch</code></pre>`,
+b:[{l:'A',o:['apply','cast_column','transform','batch_decode'],a:1},{l:'B',o:['WhisperProcessor','WhisperForConditionalGeneration','WhisperTokenizer','Seq2SeqTrainingArguments'],a:2},{l:'C',o:['tokenizer','feature_extractor','collator','None of these'],a:1}],
+e:`<p><b>A</b> <code>cast_column</code> re-declares the column’s type, so audio is resampled to 16 kHz when read. <b>B</b> the variable is the tokenizer and takes <code>language</code> and <code>task</code>; a processor accepts them too, but the key and the variable name say WhisperTokenizer. <b>C</b> <code>input_features</code> come from the feature extractor; labels come from the tokenizer.</p>`},
+{id:'b1-5',card:'b1',t:'mcq',x:'quick',src:'2025T3 Q206',
+q:`Loading a 500 GB audio dataset with Hugging Face <code>load_dataset</code>. Which argument avoids downloading and loading it all at once?`,
+o:[`<code>lazy_load=True</code>`,`<code>batch_size=1024</code>`,`<code>streaming=True</code>`,`<code>in_memory=False</code>`],a:2,
+e:`<p><code>streaming=True</code> returns an IterableDataset you read with <code>.take(n)</code> or a loop. The week-5 Colab used it to take 50 VoxPopuli clips per language.</p>`},
+
+{id:'b2-1',card:'b2',t:'mcq',src:'2025T3 Q202',
+q:`A 1-second clip (16,000 samples) through Wav2Vec2Model gives <code>last_hidden_state</code> of shape <code>(1, 49, 768)</code>. What are 49 and 768?`,
+o:[`49 = number of phonemes; 768 = batch size`,`49 = hidden dimension; 768 = downsampled sequence length`,`49 = time steps after downsampling; 768 = hidden feature size`,`49 = attention heads; 768 = vocabulary size`],a:2,
+e:`<p>(batch, time, features). 49 frames because the CNN emits one vector per 20 ms; 768 is wav2vec2-base’s hidden size (1,024 for large).</p>`},
+{id:'b2-2',card:'b2',t:'num',lo:175,hi:175,k:'175',src:'2025T3 Q213',
+q:`A 3.5-second file sampled at 16,000 Hz goes into Wav2Vec2Model (“facebook/wav2vec2-base-960h”), whose CNN feature extractor downsamples the input by a factor of 320. Sequence length of <code>last_hidden_state</code>?`,
+e:`<p>3.5 × 16,000 = 56,000; ÷ 320 = <b>175</b> (the key). The exact conv arithmetic ⌊(56,000 − 400) ÷ 320⌋ + 1 gives 174, so if a list offers 174 and not 175, take 174. Follow the question’s own simplification.</p>`},
+{id:'b2-3',card:'b2',t:'num',lo:327,hi:327,k:'327',src:'2025T2 Q346',
+q:`Wav2Vec2Model turns 16,000 input samples into a feature sequence of length 49. Approximate downsampling factor of its CNN feature encoder, rounded to the nearest integer?`,
+e:`<p>16,000 ÷ 49 = 326.5 → <b>327</b>. Not 320: the first 400-sample window has to fill before the first frame comes out, which costs about one frame.</p>`},
+{id:'b2-4',card:'b2',t:'msq',src:'2025T2 Q347',
+q:`<code>features = Wav2Vec2Model(...)(input_values).last_hidden_state</code>, shape <code>(1, 49, 768)</code>. Which statements are correct?`,
+o:[`The sequence length 49 is fixed for any input audio length`,`768 is the model’s hidden size: the feature dimension at each time step`,`last_hidden_state is the CNN features after the Transformer encoder layers`,`last_hidden_state is a probability distribution over a vocabulary`,`Mean pooling over dim=1 gives one fixed-size vector for the whole clip`],a:[1,2,4],
+e:`<p>49 changes with audio length (3.5 s gives about 175); 768 doesn’t. These are hidden states, not probabilities: only a CTC head turns them into vocabulary scores.</p>`},
+{id:'b2-5',card:'b2',t:'mcq',x:'variation',src:'variation of 2025T3 Q202–203',
+q:`The same 1-second clip goes through Wav2Vec2ForCTC (“facebook/wav2vec2-base-960h”, a vocabulary of 32 tokens). Shape of <code>.logits</code>?`,
+o:[`(1, 49, 768)`,`(1, 49, 32)`,`(1, 16000, 32)`,`(1, 32)`],a:1,
+e:`<p>Still 49 frames; the CTC head maps each 768-vector to 32 scores. ASR doesn’t pool: every frame emits a token, often the blank. (1, 49, 768) is Wav2Vec2Model’s output, and (1, 32) would need pooling.</p>`},
+{id:'b2-6',card:'b2',t:'msq',x:'quick',src:'2026T2 Q2',
+q:`Which factors can hurt spoken language identification accuracy?`,
+o:[`Large, balanced training data`,`Background noise`,`Very short utterances`,`Code-switching within a clip`],a:[1,2,3],
+e:`<p>Noise masks the cues, a short clip gives few frames to average, and code-switching puts two languages in one clip. Balanced data helps.</p>`},
+{id:'b2-7',card:'b2',t:'msq',src:'2025T1 Q188 · 2025T3 Q209',
+q:`Which statements about Wav2Vec2 and its components are true?`,
+o:[`The processor turns a raw waveform into normalized, padded input_values`,`The model turns a raw waveform into normalized, padded input_values`,`Both the processor and the model contain neural-network layers`,`Pre-training masks parts of the latent sequence and predicts their quantized versions`,`It reads audio strictly left to right, like GPT’s causal LM`,`It is an encoder-only Transformer`,`It is pre-trained with a supervised text-to-speech objective`],a:[0,3,5],
+e:`<p>Processor = prep (no neural net); model = CNN + Transformer encoder. Pre-training is BERT-like masking: self-supervised and bidirectional. 2025 T3 also marked “the processor handles feature extraction <i>and</i> tokenization” as true; see Key vs truth for the paper that said otherwise.</p>`},
+
+{id:'b3-1',card:'b3',t:'mcq',x:'quick',src:'2026T2 Q13',
+q:`Fine-tuning a pre-trained Transformer ASR model with Connectionist Temporal Classification (CTC). Primary function of the blank token?`,
+o:[`Indicating the end of a sentence`,`Handling out-of-vocabulary words`,`Aligning variable-length sequences`,`Representing silent audio segments`],a:2,
+e:`<p>About 49 frames per second against far fewer characters: the blank fills frames that add no new character and separates repeats (“l ε l”). Silent frames often emit blank, but that is a side effect, which is what makes it the trap. Out-of-vocabulary characters are [UNK]’s job.</p>`},
+{id:'b3-2',card:'b3',t:'mcq',src:'2026T2 Q11',
+q:`<pre><code>tokenizer = AutoTokenizer.from_pretrained("facebook/wav2vec2-base-960h")
+model = AutoModelForCTC.from_pretrained(
+    "facebook/wav2vec2-base",
+    ______________________,          # FILL IN THE BLANK
+    ctc_loss_reduction="mean",
+)</code></pre>Which fills the blank so the output layer matches the tokenizer’s vocabulary and recognizes its padding token?`,
+o:[`<code>padding_id=tokenizer.pad_token, vocabulary=tokenizer.vocab</code>`,`<code>pad_token=tokenizer.pad_token_id, size=tokenizer.vocab_size</code>`,`<code>pad_token_id=tokenizer.pad_token, vocab_len=len(tokenizer)</code>`,`<code>pad_token_id=tokenizer.pad_token_id, vocab_size=len(tokenizer)</code>`],a:3,
+e:`<p>Config names are exact: <code>pad_token_id</code> takes an id (an int), not the token string “[PAD]”; <code>vocab_size</code> sizes the output head; <code>len(tokenizer)</code> counts added tokens too. In Hugging Face the pad id doubles as the CTC blank.</p>`},
+{id:'b3-3',card:'b3',t:'mcq',x:'quick',src:'2025T1 Q184',
+q:`What kind of training objective does Whisper use?`,
+o:[`Causal language modeling (CLM)`,`Masked language modeling (MLM)`,`Self-supervised contrastive learning`,`Sequence-to-sequence learning (S2S)`],a:3,
+e:`<p>Encoder-decoder trained on 680k hours of (audio, transcript) pairs. MLM plus contrastive learning is Wav2Vec2’s pre-training; CLM is GPT. Whisper’s decoder does predict the next token, but the objective the key names is sequence-to-sequence.</p>`},
+{id:'b3-4',card:'b3',t:'mcq',src:'2026T2 Q12',
+q:`During training of a seq2seq ASR model like Whisper, what is the decoder’s input?`,
+o:[`The raw audio waveform, normalized to zero mean`,`The text tokens produced up to the previous time step`,`A sequence of random noise to improve robustness`,`The log-Mel spectrogram extracted from the audio`],a:1,
+e:`<p>The encoder gets the log-Mel spectrogram (the trap). The decoder gets previous tokens plus the encoder’s output: the true tokens shifted right during training (teacher forcing), its own predictions at inference. The key worded it as “predicted … during inference”; it was still the only previous-tokens option.</p>`},
+{id:'b3-5',card:'b3',t:'msq',src:'2025T1 Q190',
+q:`<pre><code>from faster_whisper import WhisperModel
+model = WhisperModel("large-v2")
+
+def transcribe_audio(audio_file):
+    segments, info = model.transcribe(audio_file, beam_size=3)
+    return [segment.text for segment in segments]</code></pre>Which statements are correct?`,
+o:[`It loads a large pre-trained Whisper model for transcription`,`It performs speaker diarization alongside transcription`,`It splits the audio into segments and returns their text`,`beam_size=3 guarantees a fully accurate transcript`],a:[0,2],
+e:`<p>Beam search keeps the 3 best partial transcripts at each step: often better, never guaranteed. Diarization needs embeddings and clustering; Whisper gives text and timestamps only.</p>`},
+{id:'b3-6',card:'b3',t:'mcq',x:'quick',src:'2026T2 Q17',
+q:`Why freeze the encoder of a pre-trained ASR model early in fine-tuning on a very small dataset?`,
+o:[`Preventing catastrophic forgetting`,`Reducing inference latency`,`Removing the need for CTC`,`Increasing model capacity`],a:0,
+e:`<p>Few examples with every weight trainable means noisy updates overwrite what pre-training learned. The week-7 Colab calls <code>model.freeze_feature_encoder()</code>; unfreeze only when you have more data.</p>`},
+{id:'b3-7',card:'b3',t:'mcq',x:'quick',src:'2026T2 Q18',
+q:`Main disadvantage of a character-level tokenizer compared with a byte-pair-encoding (BPE) subword tokenizer for ASR fine-tuning?`,
+o:[`Longer output sequence lengths`,`Larger vocabulary size`,`Inability to predict new words`,`Higher memory use for embeddings`],a:0,
+e:`<p>One token per letter means many more output steps. The other three are reversed: characters give a tiny vocabulary (about 30 symbols), can spell any word and need a small embedding table.</p>`},
+
+{id:'b4-1',card:'b4',t:'msq',src:'2025T2 Q349',
+q:`<pre><code>training_args = TrainingArguments(
+    output_dir="AsrTaskModel",
+    group_by_length=True,
+    per_device_train_batch_size=8,
+    evaluation_strategy="steps",
+    num_train_epochs=7,
+    fp16=True,
+    save_steps=1000,
+    eval_steps=500,
+    learning_rate=1e-4,
+    warmup_steps=1000,
+    save_total_limit=2,
+    load_best_model_at_end=True,
+)</code></pre>Which statements are definitely true?`,
+o:[`The model is evaluated on the validation set every 500 steps`,`Total training steps will be exactly (num_train_samples / 8) × 7`,`AsrTaskModel holds at most two checkpoints at a time, plus the best model at the end`,`The learning rate rises linearly from 0 to 1e-4 over the first 1000 steps, then decays`,`Mixed precision is on, which usually speeds training on Tensor-Core GPUs`],a:[0,2,3,4],
+e:`<p>The one false line says “exactly”: step counts round up per epoch and change with gradient accumulation or extra GPUs. <code>evaluation_strategy</code> is now spelled <code>eval_strategy</code>, with the same meaning.</p>`},
+{id:'b4-2',card:'b4',t:'mcq',x:'quick',src:'2025T2 Q348',
+q:`In those TrainingArguments, what is the main purpose of <code>group_by_length=True</code>?`,
+o:[`To sort the whole dataset by audio duration before training starts`,`To make every batch hold clips of exactly equal length, so no padding`,`To group samples by transcript length rather than by audio length`,`To batch samples of similar length together, cutting padding and time`],a:3,
+e:`<p>The Trainer’s length-grouped sampler puts similar lengths in the same batch (with some shuffling), so each batch pads less. It doesn’t sort everything, doesn’t force equal lengths, and uses the input length.</p>`},
+{id:'b4-3',card:'b4',t:'msq',src:'2025T3 Q211 · 2025T1 Q199',
+q:`Your GPU fits only <code>per_device_train_batch_size=8</code>, but you want an effective batch of 64. Which TrainingArguments settings could help?`,
+o:[`<code>gradient_accumulation_steps = 8</code>`,`<code>learning_rate = 1e-10</code>`,`<code>gradient_checkpointing = True</code>`,`<code>per_device_train_batch_size = 64</code>`],a:[0,2],
+e:`<p>8 × 8 accumulation steps = 64 with the memory of 8. The key also ticked <code>gradient_checkpointing=True</code>: it frees activation memory, which could let a bigger per-device batch fit. Setting 64 directly is exactly what the GPU can’t hold, and the learning rate has nothing to do with batch size.</p><p>2025 T1’s version: batch 8 with <code>gradient_accumulation_steps=2</code> “doubles the effective batch without more memory” ✓, and <code>save_strategy="epoch"</code> writes a checkpoint at each epoch’s end into output_dir ✓.</p>`},
+{id:'b4-4',card:'b4',t:'msq',src:'2025T2 Q341 · 2026T2 Q5',
+q:`Which statements about the data collators in the ASR and TTS training scripts are accurate?`,
+o:[`The CTC collator sets padded label IDs to −100 so the CTC loss skips them`,`Collators resample raw audio (e.g., 44.1 → 16 kHz) while building each batch`,`The Whisper seq2seq collator sets padded label IDs to −100 for cross-entropy`,`The TTS collator needs no −100, since spectrogram loss is computed differently`,`The TTS collator makes target spectrogram lengths a multiple of the reduction factor`,`DataCollatorCTCWithPadding computes log-Mel features from the raw audio`,`Collators pad inputs and labels only to the longest sequence in each batch`],a:[0,2,4,6],
+e:`<p>Every collator pads dynamically and stamps −100 on label padding, TTS included. Only TTS also trims targets to a multiple of r = 2 and attaches the speaker embeddings. Resampling and feature extraction happen earlier, in <code>dataset.map</code>.</p>`},
+
+{id:'c1-1',card:'c1',t:'mcq',src:'2025T1 Q195',
+q:`<pre><code>conv = nn.Conv1d(in_channels=64, out_channels=128, kernel_size=5, stride=1, padding=2)
+maxpool = nn.MaxPool1d(kernel_size=2, stride=2)
+x = torch.randn(1, 64, 100)      # (batch_size, channels, sequence_length)
+conv_out = conv(x)
+pool_out = maxpool(conv_out)</code></pre>Printed shapes of conv_out and pool_out?`,
+o:[`(1, 128, 96) and (1, 128, 48)`,`(1, 128, 100) and (1, 128, 50)`,`(1, 128, 100) and (1, 128, 100)`,`(1, 128, 102) and (1, 128, 51)`],a:1,
+e:`<p>(100 + 2·2 − 5) ÷ 1 + 1 = 100: k5 with p2 keeps the length. Pool: ⌊(100 − 2) ÷ 2⌋ + 1 = 50. 96 forgets the padding; 102 adds the padding without subtracting k.</p>`},
+{id:'c1-2',card:'c1',t:'msq',src:'2025T1 Q196 · 2025T3 Q208',
+q:`A Conv1d layer followed by MaxPool1d, padding not “same”. Which single changes shorten the output sequence, all else fixed?`,
+o:[`Increase the stride`,`Increase the padding`,`Increase the kernel_size`,`Increase in_channels`,`Decrease the padding`,`Increase out_channels`,`Increase the max-pool size (stride = window)`],a:[0,2,4,6],
+e:`<p>From ⌊(L + 2p − k) ÷ s⌋ + 1: a bigger s or k, or a smaller p, shrinks it; a bigger pool window with matching stride shrinks it too. Channel counts change depth, never length.</p>`},
+{id:'c1-3',card:'c1',t:'mcq',src:'2026T2 Q14',
+q:`<pre><code>class CNNModel(nn.Module):
+    def __init__(self, input_dim, num_classes):
+        super().__init__()
+        self.conv1 = nn.Conv1d(in_channels=input_dim, out_channels=128,
+                               kernel_size=3, stride=1, padding=1)
+        self.conv2 = ______(A)______
+        self.fc1 = nn.Linear(in_features=______(B)______, out_features=128)
+        self.fc2 = nn.Linear(128, num_classes)
+
+    def forward(self, x):
+        x = F.relu(self.conv1(x))
+        x = F.max_pool1d(x, kernel_size=2, stride=2, padding=0)
+        x = F.relu(self.conv2(x))
+        x = F.max_pool1d(x, kernel_size=2, stride=2, padding=0)
+        x = x.view(x.size(0), -1)        # flatten
+        x = F.relu(self.fc1(x))
+        return self.fc2(x)
+
+model = CNNModel(input_dim=1, num_classes=3)</code></pre>Which fills blank (A)?`,
+o:[`<code>nn.Conv1d(in_channels=input_dim, out_channels=256, kernel_size=3, stride=1, padding=1)</code>`,`<code>nn.Conv2d(in_channels=input_dim, out_channels=256, kernel_size=3, stride=1, padding=1)</code>`,`<code>nn.Conv2d(in_channels=128, out_channels=256, kernel_size=3, stride=1, padding=1)</code>`,`<code>nn.Conv1d(in_channels=256, out_channels=128, kernel_size=3, stride=1, padding=1)</code>`,`<code>nn.Conv1d(in_channels=128, out_channels=256, kernel_size=3, stride=1, padding=1)</code>`],a:4,
+e:`<p>conv1 outputs 128 channels, so conv2 must take 128 in. The data is a 1-D sequence, so Conv1d. Its 256 out-channels are the “256” in fc1’s in_features.</p>`},
+{id:'c1-4',card:'c1',t:'num',lo:49152,hi:49152,k:'49,152',src:'2026T2 Q15',
+q:`Same model: conv1 1→128 (k3, p1), pool 2, conv2 128→256 (k3, p1), pool 2, flatten. <code>train_data</code> has shape <code>(batch_size, input_dim, sequence_length) = (100, 1, 768)</code>. What is <code>in_features</code> of fc1 (blank B)?`,
+e:`<p>768 → conv1 keeps 768 → pool 384 → conv2 keeps 384 → pool 192. Flatten 256 channels × 192 = <b>49,152</b>.</p>`},
+{id:'c1-5',card:'c1',t:'num',x:'variation',lo:98560,hi:98560,k:'98,560',src:'variation',
+q:`Same model again. How many trainable parameters does conv2 = <code>nn.Conv1d(128, 256, kernel_size=3)</code> have, weights plus biases?`,
+e:`<p>Each of the 256 filters is 3 wide and 128 deep (kernel depth always equals in_channels): 3 × 128 = 384 weights + 1 bias = 385, × 256 = <b>98,560</b>.</p>`},
+
+{id:'c2-1',card:'c2',t:'mcq',src:'2025T2 Q339',
+q:`Diarization with Whisper for transcription and an embedding model for speakers. One person’s segments keep getting split across SPEAKER 1, SPEAKER 3 and SPEAKER 5, while that person’s transcript is perfect. Most likely cause?`,
+o:[`The speaker’s pitch and tone varied a lot, producing very different x-vectors`,`AgglomerativeClustering was configured with too few clusters`,`Whisper’s word-level timestamps were inaccurate, breaking segments`,`A low sampling rate confused the Whisper transcription model`],a:0,
+e:`<p>A perfect transcript rules out the Whisper-side causes (timestamps, sampling rate). Too <i>few</i> clusters would merge people, not split one; too <i>many</i> would split, but that wasn’t offered. A voice that shifts in pitch and tone lands in different places in embedding space.</p>`},
+{id:'c2-2',card:'c2',t:'msq',src:'2025T1 Q189',
+q:`The transcript is accurate, but speaker labels flip mid-sentence even while one person is talking. Which are definite causes?`,
+o:[`The speaker segments are too short, so clustering mislabels them`,`Whisper has no diarization, so labels are assigned at random`,`Whisper’s timestamps don’t line up with the diarization output`,`Misrecognized words are corrupting speaker identification`],a:[0,2],
+e:`<p>Short segments give unstable embeddings, and misaligned timestamps put a turn boundary inside a sentence. The text is accurate, so misrecognition can’t be the cause, and labels come from clustering, not chance.</p>`},
+{id:'c2-3',card:'c2',t:'mcq',src:'2026T2 Q16',
+q:`<code>torchaudio.load()</code> returns <code>[channels, num_samples]</code>, so a stereo file gives <code>[2, num_samples]</code>.<pre><code>embedding_model = PretrainedSpeakerEmbedding(
+    "speechbrain/spkrec-ecapa-voxceleb",
+    device=torch.device("cuda" if torch.cuda.is_available() else "cpu"))
+embedding = embedding_model(signal)   # signal: [2, num_samples]</code></pre>Passed in without averaging to mono, how is it interpreted?`,
+o:[`It raises a RuntimeError, because ECAPA-TDNN accepts mono input only`,`It averages the two channels into mono automatically before processing`,`It reads dim 0 as the batch and returns two embeddings, one per channel`,`It returns one embedding with twice the usual feature dimension`],a:2,
+e:`<p>The first dimension is the batch dimension, so the two channels become two clips. Average first with <code>signal.mean(dim=0, keepdim=True)</code>, or convert with ffmpeg <code>-ac 1</code>. librosa downmixes by default (<code>mono=True</code>); torchaudio doesn’t.</p>`},
+{id:'c2-4',card:'c2',t:'msq',x:'quick',src:'2026T2 Q20 (options extended)',
+q:`Which are linkage criteria for agglomerative clustering?`,
+o:[`Ward`,`Web`,`Single`,`Hierarchical`,`Complete`,`Cosine`],a:[0,2,4],
+e:`<p>2026 T2 offered Ward, Web, Single and Hierarchical (key: Ward and Single). Complete and average are the other two real ones. “Hierarchical” names the whole family (AHC), and cosine is a distance metric you combine with single, complete or average linkage.</p>`},
+
+{id:'c3-1',card:'c3',t:'mcq',src:'2026T1 Q14',
+q:`<pre><code>data = {"text": ["this is first sentence", "this is second sentence"]}
+dataset = Dataset.from_dict(data)
+
+def extract_all_chars(batch):
+    all_text = " ".join(batch["text"])
+    vocab = list(set(all_text))
+    return {"vocab": [vocab], "all_text": [all_text]}
+
+vocabs = dataset.map(extract_all_chars, batch_size=8)
+print(vocabs)   # features: ['text', 'vocab', 'all_text'], num_rows: 2</code></pre>Which missing code builds a vocabulary of only unique characters?`,
+o:[`<pre><code>vocab_list = []
+for v in vocabs["vocab"]:
+    vocab_list.extend(v[0])</code></pre>`,`<pre><code>vocab_list = [char for v in vocabs["vocab"] for char in v]</code></pre>`,`<pre><code>vocab_list = []
+for v in vocabs["vocab"]:
+    vocab_list.extend(v[0])
+vocab_list = list(set(vocab_list))</code></pre>`,`<pre><code>vocab_list = dict(vocabs["vocab"])</code></pre>`],a:2,
+e:`<p>Without <code>batched=True</code> each row stores <code>[vocab]</code>, a list wrapping that row’s characters, so <code>v[0]</code> reaches them. The first option keeps duplicates across rows (20 items). The second iterates the wrapper, so each “char” is a whole list. <code>dict()</code> needs key-value pairs and fails.</p>`},
+{id:'c3-2',card:'c3',t:'num',lo:12,hi:12,k:'12',src:'2026T1 Q15',
+q:`Two rows, “this is first sentence” and “this is second sentence”. If <code>vocab_list</code> is built correctly, what is its length?`,
+e:`<p>“this is first sentence” has t, h, i, s, space, f, r, e, n, c = 10. “this is second sentence” adds o and d = <b>12</b>, space included.</p>`},
+{id:'c3-3',card:'c3',t:'num',x:'variation',lo:14,hi:14,k:'14',src:'variation',
+q:`Following the week-7 recipe, the space in that vocabulary becomes “|”, then [UNK] and [PAD] are added. What is <code>len(vocab_dict)</code>?`,
+e:`<p>12 symbols (the space is renamed “|”, not added) + 2 specials = <b>14</b>. [PAD] doubles as the CTC blank; [UNK] catches characters never seen in training.</p>`}
+];
+/*Q-END*/
+
+const KEY='q2-speech-cs-v1';
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(err){S={};}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(err){}};
+const byId={};
+Q.forEach(q=>{byId[q.id]=q;});
+const TN={mcq:'MCQ',msq:'MSQ · tick all that apply',num:'Numeric',blk:'Fill the blanks'};
+let n=0;
+const qHTML=q=>{
+  n++;
+  const id='q-'+q.id;
+  let body='';
+  if(q.t==='mcq'||q.t==='msq'){
+    const it=q.t==='mcq'?'radio':'checkbox';
+    body='<div class="opts" role="group" aria-label="Options">'+q.o.map((o,i)=>'<label class="opt" data-i="'+i+'"><input type="'+it+'" name="'+id+'" value="'+i+'"><span>'+o+'</span></label>').join('')+'</div>';
+  }else if(q.t==='num'){
+    body='<div class="numrow"><label for="'+id+'-in">Your answer</label><input id="'+id+'-in" class="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></div>';
+  }else{
+    body='<div class="blks">'+q.b.map((b,j)=>'<label class="blk" for="'+id+'-b'+j+'"><span class="bl">'+b.l+'</span><select id="'+id+'-b'+j+'"><option value="">choose…</option>'+b.o.map((o,i)=>'<option value="'+i+'">'+o+'</option>').join('')+'</select></label>').join('')+'</div>';
+  }
+  return '<article class="q" id="'+id+'" data-id="'+q.id+'"><div class="qh"><span class="qn">Q'+n+'</span><span class="chip">'+TN[q.t]+'</span>'+(q.x?'<span class="chip '+q.x+'">'+q.x+'</span>':'')+'<span class="src">'+q.src+'</span></div><div class="stem">'+q.q+'</div>'+body+'<div class="qa"><button type="button" class="btn chk">Check</button><button type="button" class="btn ghost rst">Clear</button><span class="verdict" aria-live="polite"></span></div><div class="ex" hidden>'+q.e+'</div></article>';
+};
+document.querySelectorAll('.drill[data-card]').forEach(d=>{
+  const qs=Q.filter(q=>q.card===d.dataset.card);
+  d.innerHTML='<h4 class="dh">Drill: '+qs.length+(qs.length===1?' question':' questions')+'. Answer, then Check.</h4>'+qs.map(qHTML).join('');
+});
+
+const sc=document.getElementById('score');
+const mc=document.getElementById('misscount');
+const score=()=>{
+  const ids=Object.keys(S).filter(k=>byId[k]);
+  const r=ids.filter(k=>S[k]&&S[k].ok).length;
+  sc.textContent=ids.length+'/'+Q.length+' done · '+r+' right';
+  mc.textContent=String(ids.length-r);
+};
+const finish=(el,ok,msg)=>{
+  const v=el.querySelector('.verdict');
+  v.textContent=msg;
+  v.className='verdict '+(ok?'ok':'bad');
+  el.classList.toggle('is-ok',ok);
+  el.classList.toggle('is-bad',!ok);
+  el.querySelector('.ex').hidden=false;
+};
+const grade=(el,quiet)=>{
+  const q=byId[el.dataset.id];
+  if(!q)return;
+  const v=el.querySelector('.verdict');
+  const need=t=>{if(!quiet){v.textContent=t;v.className='verdict';}};
+  let ok=false,val,msg;
+  el.querySelectorAll('.opt').forEach(o=>o.classList.remove('ok','bad','miss'));
+  if(q.t==='mcq'){
+    const s=el.querySelector('input:checked');
+    if(!s){need('Pick an option first.');return;}
+    val=+s.value;
+    ok=val===q.a;
+    el.querySelectorAll('.opt').forEach(o=>{const i=+o.dataset.i;if(i===q.a)o.classList.add('ok');else if(i===val)o.classList.add('bad');});
+    msg=ok?'Right.':'Not this one. The key is marked.';
+  }else if(q.t==='msq'){
+    val=[...el.querySelectorAll('input:checked')].map(i=>+i.value);
+    if(!val.length){need('Tick at least one option.');return;}
+    let miss=0,wrong=0;
+    el.querySelectorAll('.opt').forEach(o=>{const i=+o.dataset.i,p=val.includes(i);if(q.a.includes(i)){o.classList.add(p?'ok':'miss');if(!p)miss++;}else if(p){o.classList.add('bad');wrong++;}});
+    ok=!miss&&!wrong;
+    msg=ok?'Right: all '+q.a.length+' correct options, nothing extra.':'Not quite: '+miss+' missed, '+wrong+' wrong tick'+(wrong===1?'':'s')+'. The key has '+q.a.length+' of '+q.o.length+'.';
+  }else if(q.t==='num'){
+    const inp=el.querySelector('input.num');
+    const raw=inp.value.replace(/[,\s_]/g,'');
+    if(!raw){need('Type a number first.');return;}
+    val=inp.value;
+    const x=parseFloat(raw);
+    ok=Number.isFinite(x)&&x>=q.lo&&x<=q.hi;
+    msg=ok?'Right.':'Not quite. Key: '+q.k+'.';
+  }else{
+    val=q.b.map((b,j)=>el.querySelector('#q-'+q.id+'-b'+j).value);
+    if(val.some(x=>x==='')){need('Fill every blank first.');return;}
+    ok=true;
+    q.b.forEach((b,j)=>{const lab=el.querySelector('#q-'+q.id+'-b'+j).closest('.blk');const g=+val[j]===b.a;lab.classList.remove('ok','bad');lab.classList.add(g?'ok':'bad');if(!g)ok=false;});
+    msg=ok?'Right: every blank.':'Not quite. Key: '+q.b.map(b=>b.l+' = '+b.o[b.a]).join(', ')+'.';
+  }
+  finish(el,ok,msg);
+  if(!quiet){S[q.id]={v:val,ok:ok};save();score();}
+};
+const clearQ=(el,keep)=>{
+  el.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(i=>{i.checked=false;});
+  el.querySelectorAll('input.num').forEach(i=>{i.value='';});
+  el.querySelectorAll('select').forEach(s=>{s.value='';});
+  el.querySelectorAll('.opt,.blk').forEach(o=>o.classList.remove('ok','bad','miss'));
+  const v=el.querySelector('.verdict');
+  v.textContent='';
+  v.className='verdict';
+  el.querySelector('.ex').hidden=true;
+  el.classList.remove('is-ok','is-bad');
+  if(!keep){delete S[el.dataset.id];save();score();}
+};
+Object.keys(S).forEach(id=>{
+  const q=byId[id],el=document.getElementById('q-'+id),st=S[id];
+  if(!q||!el||!st)return;
+  try{
+    if(q.t==='mcq'){const i=el.querySelector('input[value="'+st.v+'"]');if(i)i.checked=true;}
+    else if(q.t==='msq'){(st.v||[]).forEach(x=>{const i=el.querySelector('input[value="'+x+'"]');if(i)i.checked=true;});}
+    else if(q.t==='num'){el.querySelector('input.num').value=st.v||'';}
+    else{(st.v||[]).forEach((x,j)=>{const s=el.querySelector('#q-'+id+'-b'+j);if(s)s.value=x;});}
+    grade(el,true);
+  }catch(err){}
+});
+score();
+
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');
+  if(!b)return;
+  const el=b.closest('.q');
+  if(!el)return;
+  if(b.classList.contains('chk'))grade(el,false);
+  else if(b.classList.contains('rst'))clearQ(el,false);
+});
+document.addEventListener('keydown',ev=>{
+  const t=ev.target;
+  if(ev.key==='Enter'&&t&&t.matches&&t.matches('input.num')){ev.preventDefault();grade(t.closest('.q'),false);}
+});
+
+const body=document.body;
+const setMode=m=>{
+  body.dataset.mode=m;
+  document.querySelectorAll('[data-setmode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.setmode===m)));
+  try{localStorage.setItem(KEY+'-mode',m);}catch(err){}
+};
+document.querySelectorAll('[data-setmode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.setmode)));
+let m0='both';
+try{m0=localStorage.getItem(KEY+'-mode')||'both';}catch(err){}
+setMode(['both','notes','drills'].includes(m0)?m0:'both');
+const mt=document.getElementById('misses');
+mt.addEventListener('click',()=>{const on=body.dataset.miss!=='1';body.dataset.miss=on?'1':'0';mt.setAttribute('aria-pressed',String(on));});
+const ra=document.getElementById('resetall');
+let armed=false;
+ra.addEventListener('click',()=>{
+  if(!armed){armed=true;ra.textContent='Click again to clear all';setTimeout(()=>{armed=false;ra.textContent='Reset';},4000);return;}
+  armed=false;
+  ra.textContent='Reset';
+  document.querySelectorAll('.q').forEach(el=>clearQ(el,true));
+  S={};
+  save();
+  score();
+});
+
+const wr=document.getElementById('wref');
+const wh=document.getElementById('whyp');
+const wo=document.getElementById('wout');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const align=(r,h)=>{
+  const R=r.length,H=h.length,D=[];
+  for(let i=0;i<=R;i++){D.push([]);for(let j=0;j<=H;j++)D[i].push(i===0?j:(j===0?i:0));}
+  for(let i=1;i<=R;i++)for(let j=1;j<=H;j++)D[i][j]=r[i-1]===h[j-1]?D[i-1][j-1]:1+Math.min(D[i-1][j-1],D[i-1][j],D[i][j-1]);
+  const out=[];
+  let i=R,j=H;
+  while(i>0||j>0){
+    if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(r[i-1]===h[j-1]?0:1)){out.push([r[i-1],h[j-1],r[i-1]===h[j-1]?'':'S']);i--;j--;}
+    else if(i>0&&D[i][j]===D[i-1][j]+1){out.push([r[i-1],'','D']);i--;}
+    else{out.push(['',h[j-1],'I']);j--;}
+  }
+  return out.reverse();
+};
+const runWer=()=>{
+  const r=wr.value.trim().split(/\s+/).filter(Boolean);
+  const h=wh.value.trim().split(/\s+/).filter(Boolean);
+  if(!r.length){wo.innerHTML='<p class="small mut">Type a reference sentence.</p>';return;}
+  const p=align(r,h);
+  const c={S:0,D:0,I:0};
+  p.forEach(x=>{if(x[2])c[x[2]]++;});
+  const e=c.S+c.D+c.I;
+  const row=(lab,k)=>'<tr><th scope="row">'+lab+'</th>'+p.map(x=>'<td class="'+(x[2]||'m')+'">'+(k<2?(x[k]?esc(x[k]):'—'):(x[2]||'='))+'</td>').join('')+'</tr>';
+  wo.innerHTML='<div class="scroll"><table class="al">'+row('Reference',0)+row('Prediction',1)+row('Edit',2)+'</table></div><p class="wres">S '+c.S+' + D '+c.D+' + I '+c.I+' = '+e+' error'+(e===1?'':'s')+' ÷ '+r.length+' reference words = <b>WER '+(e/r.length).toFixed(2)+'</b></p>';
+};
+wr.addEventListener('input',runWer);
+wh.addEventListener('input',runWer);
+document.querySelectorAll('[data-wr]').forEach(b=>b.addEventListener('click',()=>{wr.value=b.dataset.wr;wh.value=b.dataset.wh;runWer();}));
+runWer();
+}
+</script>
+</body>
+</html>
